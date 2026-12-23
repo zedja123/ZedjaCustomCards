@@ -1,5 +1,6 @@
 name: genesys-list
-# Keeps the Genesys point list current with Konami. A failed run changes nothing: the list of the day before stays.
+# Keeps the two Genesys point lists (TCG and OCG) current with Konami. A list that fails stays as it was the day before,
+# and does not stop the other one.
 on:
   schedule:
     - cron: '40 7 * * *'
@@ -16,11 +17,14 @@ jobs:
     - uses: actions/checkout@v6
     - run: git clone -q --depth 1 https://github.com/ProjectIgnis/BabelCDB ../babel
     - run: python3 tools/genesys_list.py ../babel
+    - run: python3 tools/genesys_ocg_list.py ../babel
+      if: ${{ !cancelled() }}
     - name: Save the changes
+      if: ${{ !cancelled() }}
       run: |
         git add lflists
         git diff --cached --quiet && exit 0
         git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-          commit -m "Genesys: current point list"
+          commit -m "Genesys: current point lists"
         git pull -q --rebase
         git push
