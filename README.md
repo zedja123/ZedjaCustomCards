@@ -9,6 +9,8 @@ Custom cards for EDOPro, scripted by Zedja.
 | `*.cdb` | Card databases (stats, texts, client strings), one per archetype; see the tables below |
 | `script/` | One Lua script per card, named `c<passcode>.lua` |
 | `pics/`, `pics/thumbnail/` | Card images, named `<passcode>.jpg` |
+| `lflists/Ranked.lflist.conf` | Ban list of ranked matches: the stricter of the current TCG and OCG lists, made again every day |
+| `tools/ranked_limits.txt` | Limits to add to it or to change, also for custom cards |
 | `strings.conf` | Archetype names (`!setname`) for the custom setcodes only |
 
 `strings.conf` intentionally contains only the custom entries. EDOPro merges it with the
