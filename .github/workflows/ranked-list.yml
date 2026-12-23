@@ -1,5 +1,5 @@
 name: ranked-list
-# Keeps the ban list of the ranked matches current with the official lists and tools/ranked_limits.txt.
+# Keeps the ban list of the ranking with custom cards current with the World Championship list and tools/ranked_limits.txt.
 on:
   schedule:
     - cron: '20 7 * * *'
@@ -20,5 +20,5 @@ jobs:
         git add lflists
         git diff --cached --quiet && exit 0
         git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
-          commit -m "Ranked: current official lists"
+          commit -m "Ranked: current World Championship list"
         git push
