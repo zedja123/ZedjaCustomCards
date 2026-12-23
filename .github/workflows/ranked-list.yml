@@ -1,0 +1,24 @@
+name: ranked-list
+# Keeps the ban list of the ranked matches current with the official lists and tools/ranked_limits.txt.
+on:
+  schedule:
+    - cron: '20 7 * * *'
+  push:
+    branches: [main]
+    paths: ['tools/ranked*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v6
+    - run: python3 tools/ranked_list.py
+    - name: Save the changes
+      run: |
+        git add lflists
+        git diff --cached --quiet && exit 0
+        git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+          commit -m "Ranked: current official lists"
+        git push
