@@ -11,6 +11,7 @@ Custom cards for EDOPro, scripted by Zedja.
 | `pics/`, `pics/thumbnail/` | Card images, named `<passcode>.jpg` |
 | `lflists/Ranked.lflist.conf` | Ban list of the MASQPro ranking with TCG, OCG and custom cards: the current World Championship list, looked up every day |
 | `tools/ranked_limits.txt` | Limits to add to it or to change, also for custom cards |
+| `lflists/Genesys.lflist.conf` | Point list of the Genesys format, looked up every day at YGOPRODeck and Konami by `tools/genesys_list.py` |
 | `strings.conf` | Archetype names (`!setname`) for the custom setcodes only |
 
 `strings.conf` intentionally contains only the custom entries. EDOPro merges it with the

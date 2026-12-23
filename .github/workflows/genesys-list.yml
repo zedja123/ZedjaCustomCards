@@ -1,0 +1,26 @@
+name: genesys-list
+# Keeps the Genesys point list current with Konami. A failed run changes nothing: the list of the day before stays.
+on:
+  schedule:
+    - cron: '40 7 * * *'
+  push:
+    branches: [main]
+    paths: ['tools/genesys*']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v6
+    - run: git clone -q --depth 1 https://github.com/ProjectIgnis/BabelCDB ../babel
+    - run: python3 tools/genesys_list.py ../babel
+    - name: Save the changes
+      run: |
+        git add lflists
+        git diff --cached --quiet && exit 0
+        git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+          commit -m "Genesys: current point list"
+        git pull -q --rebase
+        git push
