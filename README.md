@@ -12,6 +12,7 @@ Custom cards for EDOPro, scripted by Zedja.
 | `lflists/Ranked.lflist.conf` | Ban list of the MASQPro ranking with TCG, OCG and custom cards: the current World Championship list, looked up every day |
 | `tools/ranked_limits.txt` | Limits to add to it or to change, also for custom cards |
 | `lflists/Genesys.lflist.conf` | Point list of the Genesys format, looked up every day at YGOPRODeck and Konami by `tools/genesys_list.py` |
+| `lflists/GenesysOCG.lflist.conf` | Point list of the OCG version of Genesys, looked up every day on the web pages of Konami of Japan by `tools/genesys_ocg_list.py`. `ocg` after the point cap tells the game to allow cards of the OCG only; cards that are too new for the format have 0 copies |
 | `strings.conf` | Archetype names (`!setname`) for the custom setcodes only |
 
 `strings.conf` intentionally contains only the custom entries. EDOPro merges it with the

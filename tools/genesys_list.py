@@ -55,27 +55,37 @@ def game_cards(folder):
 	return cards
 
 
-def passcodes(card, game, artworks):
-	"""The passcodes of a card in the game, and the first one if the game does not have the card yet."""
-	codes = [card["id"], *(image["id"] for image in card["card_images"]), *artworks.get(card["name"], ())]
-	if beta := card["misc_info"][0].get("beta_id"):
-		codes.append(beta)
-	known = {code for code in codes if code in game}
-	for code in list(known):
-		known |= artworks.get(code, set())
-	# The client and the server find the artworks with the nearest numbers by themselves.
-	known = {c for c in known if not any(c != k and game[c][0] == k and abs(c - k) < 10 for k in known)}
-	return known or {card["id"]}
-
-
-def main():
-	game = game_cards(sys.argv[1])
-	artworks = {}  # by passcode, and by name, because a few passcodes of YGOPRODeck are not the ones of the game
+def game_artworks(game):
+	"""Passcodes of the artworks of a card, by passcode and by name."""
+	artworks = {}
 	for code, (alias, name) in game.items():
 		if not alias:
 			artworks.setdefault(name, set()).add(code)
 		if alias in game and game[alias][1] == name:
 			artworks.setdefault(alias, set()).add(code)
+	return artworks
+
+
+def game_passcodes(name, codes, game, artworks):
+	"""The passcodes that a card with this name and these passcodes has in the game."""
+	# The name counts first: a passcode of another site can be the one of another card in the game.
+	known = artworks.get(name) or {code for code in codes if code in game}
+	known = known.union(*(artworks.get(code, ()) for code in known))
+	# The client and the server find the artworks with the nearest numbers by themselves.
+	return {c for c in known if not any(c != k and game[c][0] == k and abs(c - k) < 10 for k in known)}
+
+
+def passcodes(card, game, artworks):
+	"""The passcodes of a card in the game, and the first one if the game does not have the card yet."""
+	codes = [card["id"], *(image["id"] for image in card["card_images"])]
+	if beta := card["misc_info"][0].get("beta_id"):
+		codes.append(beta)
+	return game_passcodes(card["name"], codes, game, artworks) or {card["id"]}
+
+
+def main():
+	game = game_cards(sys.argv[1])
+	artworks = game_artworks(game)  # also by name, because a few passcodes of YGOPRODeck are not the ones of the game
 
 	cards = {}
 	for card in download(YGOPRODECK)["data"]:
