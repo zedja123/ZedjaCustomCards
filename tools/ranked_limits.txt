@@ -1,3 +1,3 @@
-# Limits of ranked matches that are not in the TCG and OCG lists, or are different there.
+# Limits of the ranking with custom cards that are not in the World Championship list, or are different there.
 # One card in each line: <passcode> <copies, 0 to 3> --<name>
-# lflists/Ranked.lflist.conf is made again every day from this file and the official lists: never edit it by hand.
+# lflists/Ranked.lflist.conf is made again every day from this file and the World Championship list: never edit it by hand.

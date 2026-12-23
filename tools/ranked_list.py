@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Writes lflists/Ranked.lflist.conf, the ban list of the ranked matches of MASQPro.
+"""Writes lflists/Ranked.lflist.conf, the ban list of the MASQPro ranking with TCG, OCG and custom cards.
 
-  ranked_list.py [folder with 0TCG.lflist.conf and OCG.lflist.conf]
+  ranked_list.py [folder with World.lflist.conf]
 
-Without a folder it downloads the current lists of Project Ignis. Each official card has the stricter limit of the TCG
-and the OCG. The lines of tools/ranked_limits.txt, for custom cards or to change a limit, win over both.
+Without a folder it downloads the current list of the World Championship from Project Ignis, which combines the TCG and
+the OCG. The lines of tools/ranked_limits.txt, for custom cards or to change a limit, win over it.
 """
 import re
 import sys
@@ -12,7 +12,7 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCE = "https://raw.githubusercontent.com/ProjectIgnis/LFLists/master/"
+SOURCE = "https://raw.githubusercontent.com/ProjectIgnis/LFLists/master/World.lflist.conf"
 LINE = re.compile(r"^(\d+)\s+(-?\d+)\s*(?:--\s*(.*?))?\s*$")
 SECTIONS = {0: "Forbidden", 1: "Limited", 2: "Semi-limited", 3: "Unlimited"}
 
@@ -31,23 +31,14 @@ def read(text, name):
 
 
 def main():
-	lists = []
-	for name in ("0TCG.lflist.conf", "OCG.lflist.conf"):
-		if len(sys.argv) > 1:
-			text = (Path(sys.argv[1]) / name).read_text(encoding="utf-8-sig")
-		else:
-			with urllib.request.urlopen(SOURCE + name, timeout=30) as answer:
-				text = answer.read().decode("utf-8-sig")
-		lists.append(read(text, name))
-	limits, names = {}, {}
-	for cards in lists:
-		for code, (count, card) in cards.items():
-			names.setdefault(code, card)
-			# Other artworks have other codes: a list can have them where the other does not.
-			for key in (code, card):
-				if key:
-					limits[key] = min(count, limits.get(key, 3))
-	result = {code: min(limits[code], limits.get(card, 3)) for code, card in names.items()}
+	if len(sys.argv) > 1:
+		text = (Path(sys.argv[1]) / "World.lflist.conf").read_text(encoding="utf-8-sig")
+	else:
+		with urllib.request.urlopen(SOURCE, timeout=30) as answer:
+			text = answer.read().decode("utf-8-sig")
+	cards = read(text, "World.lflist.conf")
+	result = {code: count for code, (count, _) in cards.items()}
+	names = {code: name for code, (_, name) in cards.items()}
 	for number, line in enumerate((ROOT / "tools/ranked_limits.txt").read_text(encoding="utf-8").splitlines(), 1):
 		if not line.strip() or line.startswith("#"):
 			continue
