@@ -68,6 +68,13 @@ Legacy passcodes kept so existing decks keep working:
 | 272000001-272000005 | "Gimmick Puppet" support | Uses the official "Gimmick Puppet"/"Puppet" setcodes | `GimmickPuppetCustoms.cdb` |
 | 27999999 | "Revolution des Fleurs" | Duel Links Skill | `DuelLinksSkills.cdb` |
 
+Skills of the bosses of Boss Battles, which carry their rules. Only the server's bots use them: the deck editor hides them and rooms refuse
+them (scope `0x1008`).
+
+| Passcode | Card | Boss | Database |
+|---|---|---|---|
+| 279000001 | "Storm Access, Endless" | "Code Talker" | `BossBattle.cdb` |
+
 ## Conventions
 
 * Card text follows Konami's Problem-Solving Card Text (PSCT).
