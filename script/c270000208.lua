@@ -4,7 +4,7 @@
 local s,id=GetID()
 local SET_ASHENS=0xe02
 function s.initial_effect(c)
-	--If this card is sent to the GY, except by the effect of "Ashens Ruler - Yhorm": You can Special Summon it
+	--If this card is sent to the GY, except to activate the effect of "Ashens Ruler - Yhorm": You can Special Summon it
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
 	e1:SetCategory(CATEGORY_SPECIAL_SUMMON)
