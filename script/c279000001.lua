@@ -29,12 +29,29 @@ function s.startup(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_SKILL_FLIP,tp,id|(1<<32))
 	--A duel has one boss
 	if s.boss then return end
-	s.boss=tp
+	s.boss=s.seat(tp)
 	s.used_wins={}
 	s.last_lp,s.lp_lost,s.summons=Duel.GetLP(tp),0,0
 	s.set_deck_rules(tp)
 	s.set_lp_rules(tp)
 	s.set_skill(e:GetHandler(),tp)
+end
+--With several players against the boss, a player is a different number in the effects of each of them.
+--The boss is kept as the seat that never changes
+function s.seat(p)
+	return Seat and Seat.Decode(p) or p
+end
+function s.number(seat)
+	return Seat and Seat.Encode(seat) or seat
+end
+function s.is_boss(p)
+	if Seat and p==1 and Seat.Self()==s.boss then return false end
+	return s.seat(p)==s.boss
+end
+function s.tell(msg)
+	for _,seat in ipairs(Seat and Seat.Players() or {0,1}) do
+		Duel.Hint(HINT_MESSAGE,s.number(seat),msg)
+	end
 end
 function s.boss_effect(typ,code,op,con)
 	local e=Effect.GlobalEffect()
@@ -48,7 +65,7 @@ function s.boss_effect(typ,code,op,con)
 		e:SetOperation(op)
 	end
 	if con then e:SetCondition(con) end
-	Duel.RegisterEffect(e,s.boss)
+	Duel.RegisterEffect(e,s.number(s.boss))
 	return e
 end
 
@@ -74,14 +91,14 @@ function s.set_deck_rules(tp)
 	--Checked when no Chain resolves
 	s.boss_effect(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS,EVENT_ADJUST,s.refill,s.refillcon)
 	s.boss_effect(EFFECT_TYPE_FIELD,EFFECT_DRAW_COUNT,function()
-		return math.max(1,HAND_SIZE-Duel.GetFieldGroupCount(s.boss,LOCATION_HAND,0))
+		return math.max(1,HAND_SIZE-Duel.GetFieldGroupCount(s.number(s.boss),LOCATION_HAND,0))
 	end)
 	s.boss_effect(EFFECT_TYPE_FIELD,EFFECT_CANNOT_LOSE_DECK)
 end
 function s.missing(loc,size)
 	--No more than the whole Deck in one turn, so that nothing can go on forever
 	local added=Duel.GetTurnCount()==s.refill_turn and s.added[loc] or 0
-	return math.min(size-Duel.GetMatchingGroupCount(Card.IsFacedown,s.boss,loc,0,nil),size-added)
+	return math.min(size-Duel.GetMatchingGroupCount(Card.IsFacedown,s.number(s.boss),loc,0,nil),size-added)
 end
 function s.refillcon(e,tp,eg,ep,ev,re,r,rp)
 	return s.missing(LOCATION_DECK,DECK_SIZE)>0 or s.missing(LOCATION_EXTRA,EXTRA_SIZE)>0
@@ -99,7 +116,7 @@ function s.refill_deck(loc,size,list)
 	if count<=0 then return end
 	--The cards of the list that are not there now
 	local there={}
-	for _,code in ipairs(s.codes(Duel.GetFieldGroup(s.boss,loc,0))) do
+	for _,code in ipairs(s.codes(Duel.GetFieldGroup(s.number(s.boss),loc,0))) do
 		there[code]=(there[code] or 0)+1
 	end
 	local pool={}
@@ -112,7 +129,7 @@ function s.refill_deck(loc,size,list)
 	end
 	for i=1,count do
 		local code=#pool>0 and table.remove(pool,Duel.GetRandomNumber(1,#pool)) or list[Duel.GetRandomNumber(1,#list)]
-		Duel.SendtoDeck(Duel.CreateToken(s.boss,code),nil,SEQ_DECKRANDOM,REASON_RULE)
+		Duel.SendtoDeck(Duel.CreateToken(s.number(s.boss),code),nil,SEQ_DECKRANDOM,REASON_RULE)
 		s.added[loc]=s.added[loc]+1
 	end
 end
@@ -125,26 +142,25 @@ function s.set_lp_rules(tp)
 	end)
 	local setlp,win=Duel.SetLP,Duel.Win
 	function Duel.SetLP(p,lp,...)
-		if p==s.boss then lp=math.max(lp,Duel.GetLP(p)-MAX_LP_LOSS) end
+		if s.is_boss(p) then lp=math.max(lp,Duel.GetLP(p)-MAX_LP_LOSS) end
 		return setlp(p,lp,...)
 	end
 	function Duel.Win(p,reason,...)
-		if p~=1-s.boss then return win(p,reason,...) end
+		if p==PLAYER_NONE or s.is_boss(p) then return win(p,reason,...) end
 		local key=tostring(reason)
 		if s.used_wins[key] then return end
 		s.used_wins[key]=true
-		Duel.Hint(HINT_MESSAGE,0,aux.Stringid(id,1))
-		Duel.Hint(HINT_MESSAGE,1,aux.Stringid(id,1))
-		Duel.Damage(s.boss,MAX_LP_LOSS,REASON_RULE)
+		s.tell(aux.Stringid(id,1))
+		Duel.Damage(s.number(s.boss),MAX_LP_LOSS,REASON_RULE)
 	end
 end
 
 --"Storm Access, Endless"
 
 function s.set_skill(c,tp)
-	s.boss_effect(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS,EVENT_ADJUST,s.count_lp,function() return Duel.GetLP(s.boss)~=s.last_lp end)
+	s.boss_effect(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS,EVENT_ADJUST,s.count_lp,function() return Duel.GetLP(s.number(s.boss))~=s.last_lp end)
 	s.boss_effect(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS,EVENT_PHASE_START+PHASE_MAIN1,s.spop,s.spcon)
-	--Tells both players that the Skill is ready
+	--Tells the players that the Skill is ready
 	local e1=Effect.GlobalEffect()
 	e1:SetDescription(aux.Stringid(id,0))
 	e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
@@ -152,12 +168,12 @@ function s.set_skill(c,tp)
 	e1:SetCondition(function() return s.ready() and not s.told end)
 	e1:SetOperation(function()
 		s.told=true
-		for p=0,1 do Duel.Hint(HINT_MESSAGE,p,aux.Stringid(id,0)) end
+		s.tell(aux.Stringid(id,0))
 	end)
 	Duel.RegisterEffect(e1,tp)
 end
 function s.count_lp(e,tp,eg,ep,ev,re,r,rp)
-	local lp=Duel.GetLP(s.boss)
+	local lp=Duel.GetLP(s.number(s.boss))
 	s.lp_lost=s.lp_lost+math.max(0,s.last_lp-lp)
 	s.last_lp=lp
 end
@@ -169,13 +185,13 @@ function s.spfilter(c,e,tp)
 		and c:IsCanBeSpecialSummoned(e,0,tp,true,false)
 end
 function s.spcon(e,tp,eg,ep,ev,re,r,rp)
-	return Duel.IsTurnPlayer(s.boss) and s.ready() and Duel.IsExistingMatchingCard(s.spfilter,s.boss,LOCATION_EXTRA,0,1,nil,e,s.boss)
+	return Duel.IsTurnPlayer(s.number(s.boss)) and s.ready() and Duel.IsExistingMatchingCard(s.spfilter,s.number(s.boss),LOCATION_EXTRA,0,1,nil,e,s.number(s.boss))
 end
 function s.spop(e,tp,eg,ep,ev,re,r,rp)
-	local tc=Duel.GetMatchingGroup(s.spfilter,s.boss,LOCATION_EXTRA,0,nil,e,s.boss):RandomSelect(s.boss,1):GetFirst()
+	local tc=Duel.GetMatchingGroup(s.spfilter,s.number(s.boss),LOCATION_EXTRA,0,nil,e,s.number(s.boss)):RandomSelect(s.number(s.boss),1):GetFirst()
 	if not tc then return end
 	s.summons=s.summons+1
 	s.told=false
 	Duel.Hint(HINT_CARD,0,id)
-	Duel.SpecialSummon(tc,0,s.boss,s.boss,true,false,POS_FACEUP)
+	Duel.SpecialSummon(tc,0,s.number(s.boss),s.number(s.boss),true,false,POS_FACEUP)
 end
