@@ -1,0 +1,32 @@
+name: card-texts
+# Checks the card texts that a pull request adds or changes. The report is on the summary page of the run.
+on:
+  pull_request:
+    paths: ['*.cdb', '.github/workflows/card-texts.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        path: cards
+    - uses: actions/checkout@v6
+      with:
+        ref: ${{ github.event.pull_request.base.sha }}
+        path: before
+    - uses: actions/checkout@v6
+      with:
+        repository: zedja123/CardScripts
+        path: CardScripts
+        sparse-checkout: .claude/skills
+    - uses: actions/checkout@v6
+      with:
+        repository: zedja123/BabelCDBZedja
+        path: BabelCDB
+    - name: Check the texts
+      run: |
+        set -o pipefail
+        python3 CardScripts/.claude/skills/yugioh-psct-rulings/tools/textcheck.py \
+          db cards --base before --scripts cards/script --md | tee -a "$GITHUB_STEP_SUMMARY"
