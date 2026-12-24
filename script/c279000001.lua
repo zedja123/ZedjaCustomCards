@@ -25,6 +25,8 @@ function s.initial_effect(c)
 end
 function s.startup(e,tp,eg,ep,ev,re,r,rp)
 	aux.SetSkillOp(2)(e,tp,eg,ep,ev,re,r,rp)
+	--Face-up, so that the opponent can read the rules
+	Duel.Hint(HINT_SKILL_FLIP,tp,id|(1<<32))
 	--A duel has one boss
 	if s.boss then return end
 	s.boss=tp
