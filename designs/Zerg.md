@@ -1,6 +1,6 @@
 # Zerg-style archetype (working title)
 
-Stage: 6, the other cards · Next choice: Miguel approves or changes the toolbox (Hatchery, Zerglings, Hydralisk, Mutalisk) and picks the form of Nydus Network
+Stage: 6, the other cards · Next choice: Miguel approves the last texts (Zerglings, Spawning Pool, Ultralisk Cavern, Nydus Network); then stage 7, critical check
 
 ## In the user's words
 
@@ -32,6 +32,10 @@ Stage: 6, the other cards · Next choice: Miguel approves or changes the toolbox
 
 > Do you think the queen should quick effect tribute larva to summon drone from deck?
 > Also, what do you think about the hatchery returning drones (or structures) to bot deck?
+
+> Zerglings should also get bonus by spawning pool evolution counters?
+> Others structure approved.
+> O think nydus should be a quick play spell or trap.
 
 What these six share (Claude's reading, not confirmed): many small monsters, Extra Deck monsters without a card like
 "Polymerization" (Runick, Ritual Beast), and plays in the opponent's turn (Melffy, Ritual Beast, Runick, Paleozoic).
@@ -104,16 +108,14 @@ Must be Special Summoned (from your Extra Deck) by Tributing the above cards whi
 
 **Zerg Queen** (Level 4, EARTH Insect, ATK 1500/DEF 2000): If you control a "Zerg" card: You can Special Summon this card from your hand. If this card is Normal or Special Summoned: You can Special Summon 1 "Larva Token" (Insect/EARTH/Level 1/ATK 0/DEF 0), also you cannot Special Summon from the Extra Deck for the rest of this turn, except "Zerg" monsters. During your Main Phase: You can place 1 Evolution Counter on a "Zerg" Spell you control. You can only use each effect of "Zerg Queen" once per turn.
 
-**Zerg Spawning Pool** (Continuous Spell): Each time "Zerg Zerglings" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). Apply these effects, based on the number of Evolution Counters on this card.
-● 1+: "Zerg Zerglings" you control gains 800 ATK.
-● 2: "Zerg Zerglings" you control can make a second attack during each Battle Phase.
+**Zerg Spawning Pool** (Continuous Spell): Each time "Zerg Zerglings" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). "Zerg Zerglings" you control gains 400 ATK for each Evolution Counter on this card.
 
 **Zerg Zerglings** (Fusion, Level 2, EARTH Insect, ATK 1200/DEF 400): 1 "Larva Token"
-Must be Special Summoned (from your Extra Deck) by Tributing the above card while you control "Zerg Spawning Pool". You can only Special Summon "Zerg Zerglings" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can target 1 Spell/Trap your opponent controls; destroy it.
+Must be Special Summoned (from your Extra Deck) by Tributing the above card while you control "Zerg Spawning Pool". You can only Special Summon "Zerg Zerglings" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can target 1 Spell/Trap your opponent controls (or up to 2, if you control "Zerg Spawning Pool" with 2 Evolution Counters); destroy them.
 
 To test when scripting: no official Fusion Monster with a single material was found.
 
-## Group 2: the toolbox (drafts, not approved)
+## Group 2: the toolbox (Den and Spire approved by Miguel; units shown with them, no objection)
 
 As in Paleozoic, each unit has one job, done when it is Summoned.
 
@@ -127,9 +129,15 @@ Must be Special Summoned (from your Extra Deck) by Tributing the above cards whi
 
 **Zerg Spire** (Continuous Spell): Each time "Zerg Mutalisk" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). "Zerg Mutalisk" you control gains 400 ATK for each Evolution Counter on this card.
 
-Nydus Network, open: a Continuous Trap, usable in every opponent's turn (recommended), or a Quick-Play Spell, once.
+## Group 3: the last cards (drafts, not approved)
 
-## Changes proposed after Miguel's two ideas (not approved)
+**Zerg Nydus Network** (Quick-Play Spell; Claude's pick between Miguel's "quick play spell or trap"): During the Main Phase: Immediately after this effect resolves, Special Summon 1 "Zerg" Fusion Monster from your Extra Deck, using its own procedure. If a "Zerg" Fusion Monster(s) you control leaves the field, while this card is in your GY, except the turn it was sent there: You can Set this card, but banish it when it leaves the field. You can only use each effect of "Zerg Nydus Network" once per turn.
+
+**Zerg Ultralisk Cavern** (Continuous Spell): Each time "Zerg Ultralisk" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). "Zerg Ultralisk" you control gains 400 ATK for each Evolution Counter on this card.
+
+Known gap: no card of the set finds Nydus Network.
+
+## Changes after Miguel's two ideas (assumed approved, told to Miguel)
 
 **Queen**, the Quick Effect replaces the effect that places a counter: If you control a "Zerg" card: You can Special Summon this card from your hand. If this card is Normal or Special Summoned: You can Special Summon 1 "Larva Token" (Insect/EARTH/Level 1/ATK 0/DEF 0), also you cannot Special Summon from the Extra Deck for the rest of this turn, except "Zerg" monsters. During the Main Phase (Quick Effect): You can Tribute 1 "Larva Token"; Special Summon 1 "Zerg Drone" from your Deck. You can only use each effect of "Zerg Queen" once per turn.
 
@@ -159,6 +167,7 @@ certain Spell on the field for its Contact Fusion.
 | 2026-12-29 | Counters on every structure (Claude recommended only Hatchery) | Miguel |
 | 2026-12-29 | Hatchery 2 (replacement), Ultralisk 2 (breaker) | Miguel |
 | 2026-12-29 | Hatchery finds Queen; the units are the toolbox, with removal as in Paleozoic. Zerglings lose the search | Miguel |
+| 2026-12-29 | Hydralisk Den and Spire approved; Zerglings grow with their structure too; Nydus Network is a Quick-Play Spell or Trap | Miguel |
 
 ## Open problems
 
