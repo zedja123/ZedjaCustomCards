@@ -1,0 +1,17 @@
+name: card-ports
+# Notes the scripts whose translation to Rust (rust/) is missing or older than the script. It never fails because of them: the bots play
+# such cards without the search.
+on:
+  pull_request:
+    paths: ['script/**', 'rust/**', 'tools/port_cards.py', '.github/workflows/card-ports.yml']
+  push:
+    branches: [main]
+    paths: ['script/**', 'rust/**']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v6
+    - run: python3 tools/port_cards.py check --github | tee -a "$GITHUB_STEP_SUMMARY"
