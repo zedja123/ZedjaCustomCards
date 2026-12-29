@@ -1,6 +1,6 @@
 # Zerg-style archetype (working title)
 
-Stage: 5, flagship cards · Next choice: Miguel picks a version of Hatchery and of Ultralisk
+Stage: 6, the other cards · Next choice: Miguel approves or changes group 1 (Drone, Queen, Spawning Pool, Zerglings)
 
 ## In the user's words
 
@@ -23,6 +23,9 @@ Stage: 5, flagship cards · Next choice: Miguel picks a version of Hatchery and 
 > I was thinking too on upgrading structures with counters, what do you think?
 
 > I would like B. (counters on every structure)
+
+> Hatchery: Replacement
+> Ultralisk: Breaker
 
 What these six share (Claude's reading, not confirmed): many small monsters, Extra Deck monsters without a card like
 "Polymerization" (Runick, Ritual Beast), and plays in the opponent's turn (Melffy, Ritual Beast, Runick, Paleozoic).
@@ -73,21 +76,36 @@ be negated; the other effects of the units can.
 - Counters improve; they do not unlock units, because the structures already do that. No counters on units, which would lose
   them when they return.
 
-## Flagship cards (drafts, not approved)
+## Flagship cards (Hatchery 2 and Ultralisk 2 chosen)
 
 Each Continuous Spell gets a counter (max. 2) when its own unit is Special Summoned; Hatchery for any unit (max. 3).
 
-**Hatchery 1, growth**: Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 3). During your Main Phase: You can Special Summon up to 2 "Larva Tokens" (Insect/EARTH/Level 1/ATK 0/DEF 0), plus up to 1 more for each Evolution Counter on this card, also you cannot Special Summon from the Extra Deck for the rest of this turn, except "Zerg" monsters. You can only use this effect of "Zerg Hatchery" once per turn.
+**Hatchery 1, growth** (refused): Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 3). During your Main Phase: You can Special Summon up to 2 "Larva Tokens" (Insect/EARTH/Level 1/ATK 0/DEF 0), plus up to 1 more for each Evolution Counter on this card, also you cannot Special Summon from the Extra Deck for the rest of this turn, except "Zerg" monsters. You can only use this effect of "Zerg Hatchery" once per turn.
 
-**Hatchery 2, replacement** (recommended): Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 3). During your Main Phase: You can Special Summon up to 2 "Larva Tokens" (Insect/EARTH/Level 1/ATK 0/DEF 0), also you cannot Special Summon from the Extra Deck for the rest of this turn, except "Zerg" monsters. If a "Zerg" Fusion Monster(s) you control leaves the field: You can remove any number of Evolution Counters from this card; Special Summon that many "Larva Tokens". You can only use each effect of "Zerg Hatchery" once per turn.
+**Hatchery 2, replacement** (chosen): Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 3). During your Main Phase: You can Special Summon up to 2 "Larva Tokens" (Insect/EARTH/Level 1/ATK 0/DEF 0), also you cannot Special Summon from the Extra Deck for the rest of this turn, except "Zerg" monsters. If a "Zerg" Fusion Monster(s) you control leaves the field: You can remove any number of Evolution Counters from this card; Special Summon that many "Larva Tokens". You can only use each effect of "Zerg Hatchery" once per turn.
 
 **Ultralisk** (Level 10, EARTH Insect, ATK 3500/DEF 3000)
 
-1, attacker: 3 "Larva Tokens"
+1, attacker (refused): 3 "Larva Tokens"
 Must be Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Ultralisk Cavern". You can only Special Summon "Zerg Ultralisk(s)" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. This card can attack all monsters your opponent controls, once each. If this card attacks a Defense Position monster, inflict piercing battle damage.
 
-2, breaker (recommended): 3 "Larva Tokens"
+2, breaker (chosen): 3 "Larva Tokens"
 Must be Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Ultralisk Cavern". You can only Special Summon "Zerg Ultralisk(s)" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can destroy cards your opponent controls, up to the number of "Zerg" Continuous Spells you control.
+
+## Group 1: the opening (drafts, not approved)
+
+**Zerg Drone** (Level 2, EARTH Insect, ATK 500/DEF 800): If this card is Normal or Special Summoned: You can add 1 "Zerg Hatchery" from your Deck to your hand. During your Main Phase: You can Tribute this card; place 1 "Zerg" Continuous Spell from your Deck face-up in your Spell & Trap Zone. You can only use each effect of "Zerg Drone" once per turn.
+
+**Zerg Queen** (Level 4, EARTH Insect, ATK 1500/DEF 2000): If you control a "Zerg" card: You can Special Summon this card from your hand. If this card is Normal or Special Summoned: You can Special Summon 1 "Larva Token" (Insect/EARTH/Level 1/ATK 0/DEF 0), also you cannot Special Summon from the Extra Deck for the rest of this turn, except "Zerg" monsters. During your Main Phase: You can place 1 Evolution Counter on a "Zerg" Spell you control. You can only use each effect of "Zerg Queen" once per turn.
+
+**Zerg Spawning Pool** (Continuous Spell): Each time "Zerg Zerglings" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). Apply these effects, based on the number of Evolution Counters on this card.
+● 1+: "Zerg Zerglings" you control gains 800 ATK.
+● 2: "Zerg Zerglings" you control can make a second attack during each Battle Phase.
+
+**Zerg Zerglings** (Fusion, Level 2, EARTH Insect, ATK 1200/DEF 400): 1 "Larva Token"
+Must be Special Summoned (from your Extra Deck) by Tributing the above card while you control "Zerg Spawning Pool". You can only Special Summon "Zerg Zerglings" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can add 1 "Zerg" monster from your Deck to your hand.
+
+To test when scripting: no official Fusion Monster with a single material was found.
 
 ## Versions of the rule that were offered
 
@@ -111,6 +129,7 @@ certain Spell on the field for its Contact Fusion.
 | 2026-12-29 | Larva is a Token; mix of swarm and adaptation; units return to the Extra Deck when they leave the field, which cannot be negated | Miguel |
 | 2026-12-29 | Ultralisk has its own structure: 5 structures with Hatchery. Structures can be upgraded with counters | Miguel |
 | 2026-12-29 | Counters on every structure (Claude recommended only Hatchery) | Miguel |
+| 2026-12-29 | Hatchery 2 (replacement), Ultralisk 2 (breaker) | Miguel |
 
 ## Open problems
 
