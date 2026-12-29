@@ -1,6 +1,6 @@
 # Zerg-style archetype (working title)
 
-Stage: 6, the other cards · Next choice: Miguel approves or changes group 1 (Drone, Queen, Spawning Pool, Zerglings)
+Stage: 6, the other cards · Next choice: Miguel approves or changes the toolbox (Hatchery, Zerglings, Hydralisk, Mutalisk) and picks the form of Nydus Network
 
 ## In the user's words
 
@@ -26,6 +26,9 @@ Stage: 6, the other cards · Next choice: Miguel approves or changes group 1 (Dr
 
 > Hatchery: Replacement
 > Ultralisk: Breaker
+
+> I think the hatchery should find Queen, the ED monsters should be the deck toolbox, removal, etc, like the Paleozoic
+> cards
 
 What these six share (Claude's reading, not confirmed): many small monsters, Extra Deck monsters without a card like
 "Polymerization" (Runick, Ritual Beast), and plays in the opponent's turn (Melffy, Ritual Beast, Runick, Paleozoic).
@@ -82,7 +85,7 @@ Each Continuous Spell gets a counter (max. 2) when its own unit is Special Summo
 
 **Hatchery 1, growth** (refused): Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 3). During your Main Phase: You can Special Summon up to 2 "Larva Tokens" (Insect/EARTH/Level 1/ATK 0/DEF 0), plus up to 1 more for each Evolution Counter on this card, also you cannot Special Summon from the Extra Deck for the rest of this turn, except "Zerg" monsters. You can only use this effect of "Zerg Hatchery" once per turn.
 
-**Hatchery 2, replacement** (chosen): Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 3). During your Main Phase: You can Special Summon up to 2 "Larva Tokens" (Insect/EARTH/Level 1/ATK 0/DEF 0), also you cannot Special Summon from the Extra Deck for the rest of this turn, except "Zerg" monsters. If a "Zerg" Fusion Monster(s) you control leaves the field: You can remove any number of Evolution Counters from this card; Special Summon that many "Larva Tokens". You can only use each effect of "Zerg Hatchery" once per turn.
+**Hatchery 2, replacement** (chosen): When this card is activated: You can add 1 "Zerg Queen" from your Deck to your hand. Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 3). During your Main Phase: You can Special Summon up to 2 "Larva Tokens" (Insect/EARTH/Level 1/ATK 0/DEF 0), also you cannot Special Summon from the Extra Deck for the rest of this turn, except "Zerg" monsters. If a "Zerg" Fusion Monster(s) you control leaves the field: You can remove any number of Evolution Counters from this card; Special Summon that many "Larva Tokens". You can only use each effect of "Zerg Hatchery" once per turn.
 
 **Ultralisk** (Level 10, EARTH Insect, ATK 3500/DEF 3000)
 
@@ -103,9 +106,25 @@ Must be Special Summoned (from your Extra Deck) by Tributing the above cards whi
 ● 2: "Zerg Zerglings" you control can make a second attack during each Battle Phase.
 
 **Zerg Zerglings** (Fusion, Level 2, EARTH Insect, ATK 1200/DEF 400): 1 "Larva Token"
-Must be Special Summoned (from your Extra Deck) by Tributing the above card while you control "Zerg Spawning Pool". You can only Special Summon "Zerg Zerglings" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can add 1 "Zerg" monster from your Deck to your hand.
+Must be Special Summoned (from your Extra Deck) by Tributing the above card while you control "Zerg Spawning Pool". You can only Special Summon "Zerg Zerglings" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can target 1 Spell/Trap your opponent controls; destroy it.
 
 To test when scripting: no official Fusion Monster with a single material was found.
+
+## Group 2: the toolbox (drafts, not approved)
+
+As in Paleozoic, each unit has one job, done when it is Summoned.
+
+**Zerg Hydralisk** (Fusion, Level 5, EARTH Insect, ATK 2000/DEF 1000): 2 "Larva Tokens"
+Must be Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Hydralisk Den". You can only Special Summon "Zerg Hydralisk" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can target 1 monster your opponent controls (or up to 2, if you control "Zerg Hydralisk Den" with 2 Evolution Counters); destroy them.
+
+**Zerg Hydralisk Den** (Continuous Spell): Each time "Zerg Hydralisk" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). "Zerg Hydralisk" you control gains 400 ATK for each Evolution Counter on this card.
+
+**Zerg Mutalisk** (Fusion, Level 5, WIND Insect, ATK 1800/DEF 1200): 2 "Larva Tokens"
+Must be Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Spire". You can only Special Summon "Zerg Mutalisk" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can target 1 card your opponent controls (or up to 2, if you control "Zerg Spire" with 2 Evolution Counters); return them to the hand.
+
+**Zerg Spire** (Continuous Spell): Each time "Zerg Mutalisk" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). "Zerg Mutalisk" you control gains 400 ATK for each Evolution Counter on this card.
+
+Nydus Network, open: a Continuous Trap, usable in every opponent's turn (recommended), or a Quick-Play Spell, once.
 
 ## Versions of the rule that were offered
 
@@ -130,6 +149,7 @@ certain Spell on the field for its Contact Fusion.
 | 2026-12-29 | Ultralisk has its own structure: 5 structures with Hatchery. Structures can be upgraded with counters | Miguel |
 | 2026-12-29 | Counters on every structure (Claude recommended only Hatchery) | Miguel |
 | 2026-12-29 | Hatchery 2 (replacement), Ultralisk 2 (breaker) | Miguel |
+| 2026-12-29 | Hatchery finds Queen; the units are the toolbox, with removal as in Paleozoic. Zerglings lose the search | Miguel |
 
 ## Open problems
 
