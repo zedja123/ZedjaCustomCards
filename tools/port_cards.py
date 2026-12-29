@@ -9,11 +9,13 @@
 Codes and partners (official cards that the tested ones need): 270000101,270000201-270000210. See rust/README.md.
 """
 import argparse
+import contextlib
 import hashlib
 import json
 import os
 import re
 import shutil
+import sqlite3
 import subprocess
 import sys
 from pathlib import Path
@@ -87,7 +89,11 @@ def test(a):
 	for c in cards:
 		assert (PORTS / f"c{c}.rs").exists(), f"{c} has no translation"
 	decks = [int(x) for d in filter(None, a.decks.split(",")) for x in re.findall(r"^\d+$", Path(d).read_text(), re.M)]
-	built = sorted({*cards, *partners, *(c for c in decks if (core / f"ygo-cards/src/cards/c{c}.rs").exists())})
+	used = {*cards, *partners, *decks}
+	for f in databases.glob("*.cdb"):  # Other artworks have the script of their main number.
+		with contextlib.closing(sqlite3.connect(f.resolve().as_uri() + "?immutable=1", uri=True)) as db:
+			used.update(alias for code, alias in db.execute("select id, alias from datas where alias") if code in used)
+	built = sorted(c for c in used if (core / f"ygo-cards/src/cards/c{c}.rs").exists())
 	target = core / "target/custom"
 	subprocess.run(["cargo", "build", "-q", "--release", "-p", "ygo-diff"], cwd=core, check=True,
 	               env=os.environ | {"YGO_CARDS_ONLY": " ".join(map(str, built)), "CARGO_TARGET_DIR": str(target)})
