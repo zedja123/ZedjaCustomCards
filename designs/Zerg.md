@@ -37,6 +37,9 @@ Stage: 6, the other cards · Next choice: Miguel approves the last texts (Zergli
 > Others structure approved.
 > O think nydus should be a quick play spell or trap.
 
+> I think "using it's own procedure" is not standard PSCT. I think it should fusion summon, and since it's own procedure
+> already states that must be special summoned from ED by tributing while you control, it doesn't have to state it again.
+
 What these six share (Claude's reading, not confirmed): many small monsters, Extra Deck monsters without a card like
 "Polymerization" (Runick, Ritual Beast), and plays in the opponent's turn (Melffy, Ritual Beast, Runick, Paleozoic).
 
@@ -97,10 +100,10 @@ Each Continuous Spell gets a counter (max. 2) when its own unit is Special Summo
 **Ultralisk** (Level 10, EARTH Insect, ATK 3500/DEF 3000)
 
 1, attacker (refused): 3 "Larva Tokens"
-Must be Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Ultralisk Cavern". You can only Special Summon "Zerg Ultralisk(s)" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. This card can attack all monsters your opponent controls, once each. If this card attacks a Defense Position monster, inflict piercing battle damage.
+Must be either Fusion Summoned with "Zerg Nydus Network", or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Ultralisk Cavern". You can only Special Summon "Zerg Ultralisk(s)" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. This card can attack all monsters your opponent controls, once each. If this card attacks a Defense Position monster, inflict piercing battle damage.
 
 2, breaker (chosen): 3 "Larva Tokens"
-Must be Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Ultralisk Cavern". You can only Special Summon "Zerg Ultralisk(s)" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can destroy cards your opponent controls, up to the number of "Zerg" Continuous Spells you control.
+Must be either Fusion Summoned with "Zerg Nydus Network", or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Ultralisk Cavern". You can only Special Summon "Zerg Ultralisk(s)" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can destroy cards your opponent controls, up to the number of "Zerg" Continuous Spells you control.
 
 ## Group 1: the opening (drafts, not approved)
 
@@ -111,7 +114,7 @@ Must be Special Summoned (from your Extra Deck) by Tributing the above cards whi
 **Zerg Spawning Pool** (Continuous Spell): Each time "Zerg Zerglings" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). "Zerg Zerglings" you control gains 400 ATK for each Evolution Counter on this card.
 
 **Zerg Zerglings** (Fusion, Level 2, EARTH Insect, ATK 1200/DEF 400): 1 "Larva Token"
-Must be Special Summoned (from your Extra Deck) by Tributing the above card while you control "Zerg Spawning Pool". You can only Special Summon "Zerg Zerglings" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can target 1 Spell/Trap your opponent controls (or up to 2, if you control "Zerg Spawning Pool" with 2 Evolution Counters); destroy them.
+Must be either Fusion Summoned with "Zerg Nydus Network", or Special Summoned (from your Extra Deck) by Tributing the above card while you control "Zerg Spawning Pool". You can only Special Summon "Zerg Zerglings" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can target 1 Spell/Trap your opponent controls (or up to 2, if you control "Zerg Spawning Pool" with 2 Evolution Counters); destroy them.
 
 To test when scripting: no official Fusion Monster with a single material was found.
 
@@ -120,20 +123,24 @@ To test when scripting: no official Fusion Monster with a single material was fo
 As in Paleozoic, each unit has one job, done when it is Summoned.
 
 **Zerg Hydralisk** (Fusion, Level 5, EARTH Insect, ATK 2000/DEF 1000): 2 "Larva Tokens"
-Must be Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Hydralisk Den". You can only Special Summon "Zerg Hydralisk" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can target 1 monster your opponent controls (or up to 2, if you control "Zerg Hydralisk Den" with 2 Evolution Counters); destroy them.
+Must be either Fusion Summoned with "Zerg Nydus Network", or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Hydralisk Den". You can only Special Summon "Zerg Hydralisk" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can target 1 monster your opponent controls (or up to 2, if you control "Zerg Hydralisk Den" with 2 Evolution Counters); destroy them.
 
 **Zerg Hydralisk Den** (Continuous Spell): Each time "Zerg Hydralisk" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). "Zerg Hydralisk" you control gains 400 ATK for each Evolution Counter on this card.
 
 **Zerg Mutalisk** (Fusion, Level 5, WIND Insect, ATK 1800/DEF 1200): 2 "Larva Tokens"
-Must be Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Spire". You can only Special Summon "Zerg Mutalisk" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can target 1 card your opponent controls (or up to 2, if you control "Zerg Spire" with 2 Evolution Counters); return them to the hand.
+Must be either Fusion Summoned with "Zerg Nydus Network", or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Spire". You can only Special Summon "Zerg Mutalisk" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can target 1 card your opponent controls (or up to 2, if you control "Zerg Spire" with 2 Evolution Counters); return them to the hand.
 
 **Zerg Spire** (Continuous Spell): Each time "Zerg Mutalisk" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). "Zerg Mutalisk" you control gains 400 ATK for each Evolution Counter on this card.
 
 ## Group 3: the last cards (drafts, not approved)
 
-**Zerg Nydus Network** (Quick-Play Spell; Claude's pick between Miguel's "quick play spell or trap"): During the Main Phase: Immediately after this effect resolves, Special Summon 1 "Zerg" Fusion Monster from your Extra Deck, using its own procedure. If a "Zerg" Fusion Monster(s) you control leaves the field, while this card is in your GY, except the turn it was sent there: You can Set this card, but banish it when it leaves the field. You can only use each effect of "Zerg Nydus Network" once per turn.
+**Zerg Nydus Network** (Quick-Play Spell; Claude's pick between Miguel's "quick play spell or trap"): During the Main Phase: Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Spell you control, using monsters you control as material. If a "Zerg" Fusion Monster(s) you control leaves the field, while this card is in your GY, except the turn it was sent there: You can Set this card, but banish it when it leaves the field. You can only use each effect of "Zerg Nydus Network" once per turn.
 
 **Zerg Ultralisk Cavern** (Continuous Spell): Each time "Zerg Ultralisk" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). "Zerg Ultralisk" you control gains 400 ATK for each Evolution Counter on this card.
+
+A Summon by its own procedure is not a Fusion Summon (Q&A #13475), so a unit that "must be Special Summoned by Tributing"
+could not be Fusion Summoned. Hence "either ... or" in every unit (pattern of "Predaplant Daredevil"). Nydus names the
+structure itself, because a Fusion Summon ignores the condition of the procedure.
 
 Known gap: no card of the set finds Nydus Network.
 
