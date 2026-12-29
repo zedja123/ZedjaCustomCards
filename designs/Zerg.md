@@ -30,6 +30,9 @@ Stage: 6, the other cards · Next choice: Miguel approves or changes the toolbox
 > I think the hatchery should find Queen, the ED monsters should be the deck toolbox, removal, etc, like the Paleozoic
 > cards
 
+> Do you think the queen should quick effect tribute larva to summon drone from deck?
+> Also, what do you think about the hatchery returning drones (or structures) to bot deck?
+
 What these six share (Claude's reading, not confirmed): many small monsters, Extra Deck monsters without a card like
 "Polymerization" (Runick, Ritual Beast), and plays in the opponent's turn (Melffy, Ritual Beast, Runick, Paleozoic).
 
@@ -125,6 +128,12 @@ Must be Special Summoned (from your Extra Deck) by Tributing the above cards whi
 **Zerg Spire** (Continuous Spell): Each time "Zerg Mutalisk" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). "Zerg Mutalisk" you control gains 400 ATK for each Evolution Counter on this card.
 
 Nydus Network, open: a Continuous Trap, usable in every opponent's turn (recommended), or a Quick-Play Spell, once.
+
+## Changes proposed after Miguel's two ideas (not approved)
+
+**Queen**, the Quick Effect replaces the effect that places a counter: If you control a "Zerg" card: You can Special Summon this card from your hand. If this card is Normal or Special Summoned: You can Special Summon 1 "Larva Token" (Insect/EARTH/Level 1/ATK 0/DEF 0), also you cannot Special Summon from the Extra Deck for the rest of this turn, except "Zerg" monsters. During the Main Phase (Quick Effect): You can Tribute 1 "Larva Token"; Special Summon 1 "Zerg Drone" from your Deck. You can only use each effect of "Zerg Queen" once per turn.
+
+**Hatchery**, returns 1 card per turn as part of the Larva effect, never Hatchery itself: When this card is activated: You can add 1 "Zerg Queen" from your Deck to your hand. Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 3). During your Main Phase: You can Special Summon up to 2 "Larva Tokens" (Insect/EARTH/Level 1/ATK 0/DEF 0), then you can place 1 "Zerg Drone" or 1 "Zerg" Continuous Spell from your GY on the bottom of your Deck, also you cannot Special Summon from the Extra Deck for the rest of this turn, except "Zerg" monsters. If a "Zerg" Fusion Monster(s) you control leaves the field: You can remove any number of Evolution Counters from this card; Special Summon that many "Larva Tokens". You can only use each effect of "Zerg Hatchery" once per turn.
 
 ## Versions of the rule that were offered
 
