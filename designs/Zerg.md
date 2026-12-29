@@ -1,6 +1,6 @@
 # Zerg-style archetype (working title)
 
-Stage: 4, roles · Next choice: Miguel adds, cuts or changes the roles
+Stage: 4, roles · Next choice: Miguel decides where the upgrade counters go
 
 ## In the user's words
 
@@ -18,6 +18,10 @@ Stage: 4, roles · Next choice: Miguel adds, cuts or changes the roles
 > 2\. I think a mix of the two, a fast replenishing toolbox. I was thinking on the ED monsters going to ED if they leave
 > the field (and can't be negated).
 
+> Runick Hugin returns when destroyed by battle or effect, so it's supported but it should be when it leaves by anything.
+> I think too that ultralisk should have its own structure too, and there would be 5 structures.
+> I was thinking too on upgrading structures with counters, what do you think?
+
 What these six share (Claude's reading, not confirmed): many small monsters, Extra Deck monsters without a card like
 "Polymerization" (Runick, Ritual Beast), and plays in the opponent's turn (Melffy, Ritual Beast, Runick, Paleozoic).
 
@@ -31,7 +35,8 @@ The Larva is a Token. Tokens never reach the GY, so units are summoned "by Tribu
 
 Every unit: "If this face-up card would leave the field, return it to the Extra Deck instead." Like the same clause of
 "Dark Magician of Chaos" (banish instead), it starts no Chain and applies while the effects are negated (Q&A #23305,
-"Skill Drain"). No official card was found that returns itself to the Extra Deck this way. Claude's reading: only the return cannot
+"Skill Drain"). Nearest official card: "Hugin the Runick Wings", which returns
+itself only when destroyed. Here it is whenever it leaves the field, for any reason (Miguel). Claude's reading: only the return cannot
 be negated; the other effects of the units can.
 
 ## Good at / Cannot do / Strength
@@ -51,11 +56,20 @@ be negated; the other effects of the units can.
 | Unlocks Zerglings | Spawning Pool | Continuous Spell |
 | Unlocks Hydralisk | Hydralisk Den | Continuous Spell |
 | Unlocks Mutalisk | Spire | Continuous Spell |
+| Unlocks Ultralisk | Ultralisk Cavern | Continuous Spell |
 | Summons a unit in the opponent's turn | Nydus Network | Trap or Quick-Play Spell |
 | 1 Larva: pressure and speed | Zerglings | Fusion |
 | 2 Larvae: destroys monsters | Hydralisk | Fusion |
 | 2 Larvae: answers Spells/Traps, attacks past monsters | Mutalisk | Fusion |
-| 3 Larvae and 2 different structures: finisher | Ultralisk | Fusion |
+| 3 Larvae: finisher | Ultralisk | Fusion |
+
+## Upgrades with counters (proposed)
+
+- **A. Only on Hatchery** (recommended): grows as Hatchery, Lair, Hive. 1 counter, once per turn, when a unit is summoned
+  from the Extra Deck. Counters give more Larvae, and one can be removed to save Hatchery from destruction.
+- **B. On every structure**: each one improves its own unit. Up to 5 counts to follow, slower.
+- Counters improve; they do not unlock units, because the structures already do that. No counters on units, which would lose
+  them when they return.
 
 ## Versions of the rule that were offered
 
@@ -77,6 +91,7 @@ certain Spell on the field for its Contact Fusion.
 | 2026-12-29 | Theme and play pattern, Contact Fusion for the units | Miguel |
 | 2026-12-29 | Rule A, with a Field Spell (Hatchery) that spawns Larvae used for the Contact Fusion | Miguel |
 | 2026-12-29 | Larva is a Token; mix of swarm and adaptation; units return to the Extra Deck when they leave the field, which cannot be negated | Miguel |
+| 2026-12-29 | Ultralisk has its own structure: 5 structures with Hatchery. Structures can be upgraded with counters (how: open) | Miguel |
 
 ## Open problems
 
