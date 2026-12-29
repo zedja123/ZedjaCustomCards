@@ -1,6 +1,6 @@
 # Zerg-style archetype (working title)
 
-Stage: 7, critical check · Next choice: Miguel decides on fixes 1 and 2; then stage 8, data and scripts
+Stage: 7, critical check · Next choice: Miguel decides on the limit of the Larvae; then stage 8, data and scripts
 
 ## In the user's words
 
@@ -39,6 +39,10 @@ Stage: 7, critical check · Next choice: Miguel decides on fixes 1 and 2; then s
 
 > I think "using it's own procedure" is not standard PSCT. I think it should fusion summon, and since it's own procedure
 > already states that must be special summoned from ED by tributing while you control, it doesn't have to state it again.
+
+> Fix 1 and 2 approved.
+> We can lock the larva out of everything and only let fusion? Would tributing to summon drone be locked too? I think we
+> should proof shield this larva to becoming fodder to link decks for example.
 
 What these six share (Claude's reading, not confirmed): many small monsters, Extra Deck monsters without a card like
 "Polymerization" (Runick, Ritual Beast), and plays in the opponent's turn (Melffy, Ritual Beast, Runick, Paleozoic).
@@ -93,7 +97,7 @@ be negated; the other effects of the units can.
 
 **Zerg Drone** (Level 2, EARTH Insect, ATK 500/DEF 800)
 
-> If this card is Normal or Special Summoned: You can add 1 "Zerg Hatchery" from your Deck to your hand. During your Main Phase: You can Tribute this card; place 1 "Zerg" Continuous Spell from your Deck face-up in your Spell & Trap Zone. You can only use each effect of "Zerg Drone" once per turn.
+> If this card is Normal or Special Summoned: You can add 1 "Zerg Hatchery" or 1 "Zerg Nydus Network" from your Deck to your hand. During your Main Phase: You can Tribute this card; place 1 "Zerg" Continuous Spell from your Deck face-up in your Spell & Trap Zone. You can only use each effect of "Zerg Drone" once per turn.
 
 **Zerg Queen** (Level 4, EARTH Insect, ATK 1500/DEF 2000)
 
@@ -141,7 +145,7 @@ be negated; the other effects of the units can.
 
 **Zerg Nydus Network** (quickplay spell)
 
-> During the Main Phase: Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Spell you control, using monsters you control as material. If a "Zerg" Fusion Monster(s) you control leaves the field, while this card is in your GY, except the turn it was sent there: You can Set this card, but banish it when it leaves the field. You can only use each effect of "Zerg Nydus Network" once per turn.
+> During the Main Phase: Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Spell you control, using monsters you control as material. During your Main Phase, except the turn this card was sent to the GY: You can return 1 "Zerg" Fusion Monster you control to the Extra Deck; Set this card from your GY, but banish it when it leaves the field. You can only use each effect of "Zerg Nydus Network" once per turn.
 
 Refused versions: Hatchery "growth" (more Larvae per counter), Ultralisk "attacker" (attacks all monsters, piercing).
 
@@ -151,10 +155,13 @@ the units, and Nydus Network asks for the structure itself. Tokens as Fusion Mat
 ## Critical check (2026-12-29, by reasoning; nothing played yet)
 
 1. **The first turn leaves nothing that stops the opponent** unless Nydus Network was drawn (3 copies: 34%).
-   Fix proposed: Drone adds Hatchery or Nydus Network.
+   Fixed (Miguel): Drone adds Hatchery or Nydus Network.
 2. **A unit that survives cannot be used again**: only its removal by the opponent brings it back.
-   Fix proposed: the GY effect of Nydus Network returns a unit as cost, instead of waiting for one to leave.
-3. Larvae are free Tributes for other decks (2 per turn, 3 with Queen). Proposed: leave, watch in play.
+   Fixed (Miguel): the GY effect of Nydus Network returns a unit as cost, instead of waiting for one to leave.
+3. Larvae are free Tributes for other decks (2 per turn, 3 with Queen). Miguel wants them shielded from
+   other decks. Proposed for Hatchery and Queen: "Larva Tokens" cannot be Tributed for a Tribute Summon, or used as material for a Fusion, Synchro, or Link Summon, except for a "Zerg" monster.
+   Then the limit on the Extra Deck can go. Models: "Jurrac Stauriko", "Offering to the Immortals", "Gold Pride - Eliminator".
+   A full "cannot be Tributed" would also stop "Nibiru, the Primal Being" (Q&A #24035).
 4. Larvae left from an earlier turn can be Link Material without the limit. Proposed: leave, watch.
 5. No infinite loop found: every effect has a limit per turn and each unit is summoned once per turn.
 6. To test in the script: Fusion Monster with one material; Fusion Summon with Tokens by Nydus Network.

@@ -10,7 +10,7 @@
   "setcodes": [
    "0xe06"
   ],
-  "desc": "If this card is Normal or Special Summoned: You can add 1 \"Zerg Hatchery\" from your Deck to your hand. During your Main Phase: You can Tribute this card; place 1 \"Zerg\" Continuous Spell from your Deck face-up in your Spell & Trap Zone. You can only use each effect of \"Zerg Drone\" once per turn.",
+  "desc": "If this card is Normal or Special Summoned: You can add 1 \"Zerg Hatchery\" or 1 \"Zerg Nydus Network\" from your Deck to your hand. During your Main Phase: You can Tribute this card; place 1 \"Zerg\" Continuous Spell from your Deck face-up in your Spell & Trap Zone. You can only use each effect of \"Zerg Drone\" once per turn.",
   "race": "insect",
   "attribute": "earth",
   "level": 2,
@@ -187,6 +187,6 @@
   "setcodes": [
    "0xe06"
   ],
-  "desc": "During the Main Phase: Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a \"Zerg\" Continuous Spell you control, using monsters you control as material. If a \"Zerg\" Fusion Monster(s) you control leaves the field, while this card is in your GY, except the turn it was sent there: You can Set this card, but banish it when it leaves the field. You can only use each effect of \"Zerg Nydus Network\" once per turn."
+  "desc": "During the Main Phase: Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a \"Zerg\" Continuous Spell you control, using monsters you control as material. During your Main Phase, except the turn this card was sent to the GY: You can return 1 \"Zerg\" Fusion Monster you control to the Extra Deck; Set this card from your GY, but banish it when it leaves the field. You can only use each effect of \"Zerg Nydus Network\" once per turn."
  }
 ]
