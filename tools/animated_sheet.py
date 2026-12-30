@@ -6,6 +6,8 @@
 The client reads the sheet like this, so nothing else describes it:
 - frames of 256x256 pixels, left to right and then top to bottom, at most 8 per row and 8 rows;
 - 12 frames per second, all of the sheet, then from the start again.
+So the sheet must be full: the video is played a little slower or faster to fill the nearest full grid, and nothing
+of its loop is left out. Only a video longer than 64 frames (5.3 s) is cut.
 A frame covers the art window of the card. The video is cropped to a square at its centre.
 Needs ffmpeg and Pillow. --crossfade blends the last frames into the first ones, for a video that doesn't loop.
 """
@@ -13,6 +15,7 @@ import argparse
 import subprocess
 import sys
 import tempfile
+from fractions import Fraction
 from pathlib import Path
 
 from PIL import Image
@@ -24,9 +27,9 @@ SIDE = 8  # frames in a row or a column: 2048 pixels, which every phone takes
 
 
 def grid(frames):
-    """Columns and rows of the largest full grid with at most that many frames."""
-    return max(((c, r) for c in range(1, SIDE + 1) for r in range(1, c + 1) if c * r <= frames),
-               key=lambda g: (g[0] * g[1], -g[0] + g[1]))
+    """Columns and rows of the full grid closest to that many frames, the squarest of them."""
+    return min(((c, r) for c in range(1, SIDE + 1) for r in range(1, c + 1)),
+               key=lambda g: (abs(g[0] * g[1] - frames), -g[0] * g[1], g[0] - g[1]))
 
 
 def main():
@@ -34,37 +37,39 @@ def main():
     parser.add_argument("video")
     parser.add_argument("passcode", type=int)
     parser.add_argument("--start", type=float, default=0)
-    parser.add_argument("--crossfade", type=int, default=0)
+    parser.add_argument("--crossfade", type=int, default=0)  # in frames of the sheet
     parser.add_argument("--output", type=Path, help="write the sheet there instead of pics/animated")
     args = parser.parse_args()
 
     with tempfile.TemporaryDirectory() as folder:
-        wanted = SIDE * SIDE + args.crossfade
         subprocess.run(["ffmpeg", "-v", "error", "-ss", str(args.start), "-i", args.video, "-vf",
-                        f"fps={FPS},crop='min(iw,ih)':'min(iw,ih)',scale={SIZE}:{SIZE}:flags=lanczos",
-                        "-frames:v", str(wanted), f"{folder}/%03d.png"], check=True)
-        frames = [Image.open(p).convert("RGB") for p in sorted(Path(folder).glob("*.png"))]
+                        f"crop='min(iw,ih)':'min(iw,ih)',scale={SIZE}:{SIZE}:flags=lanczos", "-fps_mode", "passthrough",
+                        f"{folder}/%05d.png"], check=True)
+        source = [Image.open(p).convert("RGB") for p in sorted(Path(folder).glob("*.png"))]
+    rate = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=avg_frame_rate",
+                           "-of", "csv=p=0", args.video], check=True, capture_output=True, text=True).stdout
+    rate = float(Fraction(rate.strip().strip(",")))
+    source = source[:round(SIDE * SIDE * rate / FPS)]  # longer than a sheet can be
+    fade = round(args.crossfade * rate / FPS)
+    if args.crossfade < 0 or len(source) < 2 * fade + 2:
+        sys.exit(f"Only {len(source)} frames: too short for this.")
+    if fade:
+        end = source[-fade:]
+        source = source[:-fade]
+        for i in range(fade):
+            source[i] = Image.blend(end[i], source[i], (i + 1) / (fade + 1))
 
-        fade = args.crossfade
-        if fade < 0 or len(frames) < 2 * fade + 2:
-            sys.exit(f"Only {len(frames)} frames: too short for this.")
-        if fade:
-            end = frames[-fade:]
-            frames = frames[:-fade]
-            for i in range(fade):
-                frames[i] = Image.blend(end[i], frames[i], (i + 1) / (fade + 1))
-
-    columns, rows = grid(len(frames))
+    columns, rows = grid(round(len(source) * FPS / rate))
     count = columns * rows
+    frames = [source[i * len(source) // count] for i in range(count)]
+
     sheet = Image.new("RGB", (columns * SIZE, rows * SIZE))
-    for i, frame in enumerate(frames[:count]):
+    for i, frame in enumerate(frames):
         sheet.paste(frame, (i % columns * SIZE, i // columns * SIZE))
     output = args.output or ROOT / f"pics/animated/{args.passcode}.jpg"
     output.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(output, quality=88)
+    sheet.save(output, quality=80)
     print(f"{output}: {count} frames ({count / FPS:.1f} s), {columns}x{rows}, {output.stat().st_size / 1000:.0f} KB")
-    if count < len(frames):
-        print(f"Left out the last {len(frames) - count} frames, which don't fill a row.")
 
 
 if __name__ == "__main__":
