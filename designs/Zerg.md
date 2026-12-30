@@ -235,7 +235,7 @@ certain Spell on the field for its Contact Fusion.
 | 2026-12-30 | Structures count any "Zerg" Fusion Monster, with power-ups for their own unit at 1, 3 and 5 counters | Miguel |
 | 2026-12-30 | Zerglings also banish from the opponent's GY (refused: they summon a Larva) | Miguel |
 | 2026-12-30 | Effects stay on Summon; "burrow" returns a unit for 2 counters from 1 "Zerg" card, no splitting | Miguel |
-| 2026-12-30 | The Larva of "Zerg Metamorphosis" is shielded too | Claude, not confirmed |
+| 2026-12-30 | The Larva of "Zerg Metamorphosis" is shielded too | Miguel |
 
 ## Open problems
 
