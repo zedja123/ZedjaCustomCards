@@ -1,6 +1,6 @@
 # Zerg-style archetype (working title)
 
-Stage: 7, critical check · Next choice: Miguel decides on the limit of the Larvae; then stage 8, data and scripts
+Stage: 9, play and revise · Next choice: Miguel plays the test deck; then one change at a time
 
 ## In the user's words
 
@@ -43,6 +43,8 @@ Stage: 7, critical check · Next choice: Miguel decides on the limit of the Larv
 > Fix 1 and 2 approved.
 > We can lock the larva out of everything and only let fusion? Would tributing to summon drone be locked too? I think we
 > should proof shield this larva to becoming fodder to link decks for example.
+
+> Agreed on the pure Zerg deck.
 
 What these six share (Claude's reading, not confirmed): many small monsters, Extra Deck monsters without a card like
 "Polymerization" (Runick, Ritual Beast), and plays in the opponent's turn (Melffy, Ritual Beast, Runick, Paleozoic).
@@ -101,7 +103,7 @@ be negated; the other effects of the units can.
 
 **Zerg Queen** (Level 4, EARTH Insect, ATK 1500/DEF 2000)
 
-> If you control a "Zerg" card: You can Special Summon this card from your hand. If this card is Normal or Special Summoned: You can Special Summon 1 "Larva Token" (Insect/EARTH/Level 1/ATK 0/DEF 0), also you cannot Special Summon from the Extra Deck for the rest of this turn, except "Zerg" monsters. During the Main Phase (Quick Effect): You can Tribute 1 "Larva Token"; Special Summon 1 "Zerg Drone" from your Deck. You can only use each effect of "Zerg Queen" once per turn.
+> If you control a "Zerg" card: You can Special Summon this card from your hand. If this card is Normal or Special Summoned: You can Special Summon 1 "Larva Token" (Insect/EARTH/Level 1/ATK 0/DEF 0), also you cannot Special Summon from the Extra Deck for the rest of this turn, except "Zerg" monsters. During the Main Phase (Quick Effect): You can Tribute 1 "Larva Token"; Special Summon 1 "Zerg Drone" from your Deck. "Larva Tokens" cannot be Tributed for a Tribute Summon, or used as material for a Fusion, Synchro, or Link Summon, except for a "Zerg" monster. You can only use each effect of "Zerg Queen" once per turn.
 
 **Zerg Zerglings** (Level 2, EARTH Insect, ATK 1200/DEF 400)
 
@@ -125,7 +127,7 @@ be negated; the other effects of the units can.
 
 **Zerg Hatchery** (field spell)
 
-> When this card is activated: You can add 1 "Zerg Queen" from your Deck to your hand. Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 3). During your Main Phase: You can Special Summon up to 2 "Larva Tokens" (Insect/EARTH/Level 1/ATK 0/DEF 0), then you can place 1 "Zerg Drone" or 1 "Zerg" Continuous Spell from your GY on the bottom of your Deck, also you cannot Special Summon from the Extra Deck for the rest of this turn, except "Zerg" monsters. If a "Zerg" Fusion Monster(s) you control leaves the field: You can remove any number of Evolution Counters from this card; Special Summon that many "Larva Tokens". You can only use each effect of "Zerg Hatchery" once per turn.
+> When this card is activated: You can add 1 "Zerg Queen" from your Deck to your hand. Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 3). During your Main Phase: You can Special Summon up to 2 "Larva Tokens" (Insect/EARTH/Level 1/ATK 0/DEF 0), then you can place 1 "Zerg Drone" or 1 "Zerg" Continuous Spell from your GY on the bottom of your Deck, also you cannot Special Summon from the Extra Deck for the rest of this turn, except "Zerg" monsters. If a "Zerg" Fusion Monster(s) you control leaves the field: You can remove any number of Evolution Counters from this card; Special Summon that many "Larva Tokens". "Larva Tokens" cannot be Tributed for a Tribute Summon, or used as material for a Fusion, Synchro, or Link Summon, except for a "Zerg" monster. You can only use each effect of "Zerg Hatchery" once per turn.
 
 **Zerg Spawning Pool** (continuous spell)
 
@@ -158,13 +160,13 @@ the units, and Nydus Network asks for the structure itself. Tokens as Fusion Mat
    Fixed (Miguel): Drone adds Hatchery or Nydus Network.
 2. **A unit that survives cannot be used again**: only its removal by the opponent brings it back.
    Fixed (Miguel): the GY effect of Nydus Network returns a unit as cost, instead of waiting for one to leave.
-3. Larvae are free Tributes for other decks (2 per turn, 3 with Queen). Miguel wants them shielded from
-   other decks. Proposed for Hatchery and Queen: "Larva Tokens" cannot be Tributed for a Tribute Summon, or used as material for a Fusion, Synchro, or Link Summon, except for a "Zerg" monster.
-   Then the limit on the Extra Deck can go. Models: "Jurrac Stauriko", "Offering to the Immortals", "Gold Pride - Eliminator".
-   A full "cannot be Tributed" would also stop "Nibiru, the Primal Being" (Q&A #24035).
-4. Larvae left from an earlier turn can be Link Material without the limit. Proposed: leave, watch.
+3. Larvae were free Tributes and Link Materials for other decks. Fixed (Miguel): Hatchery and Queen shield them, except for
+   a "Zerg" monster. Models: "Jurrac Stauriko", "Offering to the Immortals", "Gold Pride - Eliminator".
+   A full "cannot be Tributed" would also stop "Nibiru, the Primal Being" (Q&A #24035), so only the Tribute Summon is named.
+4. The limit on the Extra Deck stays (Miguel): a pure Zerg deck.
 5. No infinite loop found: every effect has a limit per turn and each unit is summoned once per turn.
-6. To test in the script: Fusion Monster with one material; Fusion Summon with Tokens by Nydus Network.
+6. Tested in the engine (13 duel tests, 1800 random duels): Fusion Monsters with one material, and the Fusion Summon with
+   Tokens by Nydus Network, both work.
 
 ## Versions of the rule that were offered
 
@@ -191,7 +193,11 @@ certain Spell on the field for its Contact Fusion.
 | 2026-12-29 | Hatchery 2 (replacement), Ultralisk 2 (breaker) | Miguel |
 | 2026-12-29 | Hatchery finds Queen; the units are the toolbox, with removal as in Paleozoic. Zerglings lose the search | Miguel |
 | 2026-12-29 | Hydralisk Den and Spire approved; Zerglings grow with their structure too; Nydus Network is a Quick-Play Spell or Trap | Miguel |
+| 2026-12-29 | All 12 texts approved; Nydus Network Fusion Summons | Miguel |
+| 2026-12-29 | Drone also finds Nydus Network; Nydus Network returns a unit as cost | Miguel |
+| 2026-12-29 | Larvae shielded from other decks, and the Extra Deck limit kept | Miguel |
 
 ## Open problems
 
+- No card pictures yet.
 - Names: Miguel writes Drone, Hatchery and Larva, so StarCraft's names are assumed; not confirmed.

@@ -15,7 +15,11 @@
   "attribute": "earth",
   "level": 2,
   "atk": 500,
-  "def": 800
+  "def": 800,
+  "strings": [
+   "Add 1 \"Zerg Hatchery\" or 1 \"Zerg Nydus Network\" from your Deck to your hand",
+   "Place 1 \"Zerg\" Continuous Spell from your Deck face-up in your Spell & Trap Zone"
+  ]
  },
  {
   "id": 270000601,
@@ -28,12 +32,19 @@
   "setcodes": [
    "0xe06"
   ],
-  "desc": "If you control a \"Zerg\" card: You can Special Summon this card from your hand. If this card is Normal or Special Summoned: You can Special Summon 1 \"Larva Token\" (Insect/EARTH/Level 1/ATK 0/DEF 0), also you cannot Special Summon from the Extra Deck for the rest of this turn, except \"Zerg\" monsters. During the Main Phase (Quick Effect): You can Tribute 1 \"Larva Token\"; Special Summon 1 \"Zerg Drone\" from your Deck. You can only use each effect of \"Zerg Queen\" once per turn.",
+  "desc": "If you control a \"Zerg\" card: You can Special Summon this card from your hand. If this card is Normal or Special Summoned: You can Special Summon 1 \"Larva Token\" (Insect/EARTH/Level 1/ATK 0/DEF 0), also you cannot Special Summon from the Extra Deck for the rest of this turn, except \"Zerg\" monsters. During the Main Phase (Quick Effect): You can Tribute 1 \"Larva Token\"; Special Summon 1 \"Zerg Drone\" from your Deck. \"Larva Tokens\" cannot be Tributed for a Tribute Summon, or used as material for a Fusion, Synchro, or Link Summon, except for a \"Zerg\" monster. You can only use each effect of \"Zerg Queen\" once per turn.",
   "race": "insect",
   "attribute": "earth",
   "level": 4,
   "atk": 1500,
-  "def": 2000
+  "def": 2000,
+  "strings": [
+   "Special Summon this card from your hand",
+   "Special Summon 1 \"Larva Token\"",
+   "Special Summon 1 \"Zerg Drone\" from your Deck",
+   "Can be Fusion, Synchro, or Link Material only for a \"Zerg\" monster",
+   "You cannot Special Summon from the Extra Deck for the rest of this turn, except \"Zerg\" monsters"
+  ]
  },
  {
   "id": 270000602,
@@ -52,7 +63,10 @@
   "attribute": "earth",
   "level": 2,
   "atk": 1200,
-  "def": 400
+  "def": 400,
+  "strings": [
+   "Destroy Spells/Traps your opponent controls"
+  ]
  },
  {
   "id": 270000603,
@@ -71,7 +85,10 @@
   "attribute": "earth",
   "level": 5,
   "atk": 2000,
-  "def": 1000
+  "def": 1000,
+  "strings": [
+   "Destroy monsters your opponent controls"
+  ]
  },
  {
   "id": 270000604,
@@ -90,7 +107,10 @@
   "attribute": "wind",
   "level": 5,
   "atk": 1800,
-  "def": 1200
+  "def": 1200,
+  "strings": [
+   "Return cards your opponent controls to the hand"
+  ]
  },
  {
   "id": 270000605,
@@ -109,7 +129,10 @@
   "attribute": "earth",
   "level": 10,
   "atk": 3500,
-  "def": 3000
+  "def": 3000,
+  "strings": [
+   "Destroy cards your opponent controls"
+  ]
  },
  {
   "id": 270000606,
@@ -122,7 +145,18 @@
   "setcodes": [
    "0xe06"
   ],
-  "desc": "When this card is activated: You can add 1 \"Zerg Queen\" from your Deck to your hand. Each time a \"Zerg\" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 3). During your Main Phase: You can Special Summon up to 2 \"Larva Tokens\" (Insect/EARTH/Level 1/ATK 0/DEF 0), then you can place 1 \"Zerg Drone\" or 1 \"Zerg\" Continuous Spell from your GY on the bottom of your Deck, also you cannot Special Summon from the Extra Deck for the rest of this turn, except \"Zerg\" monsters. If a \"Zerg\" Fusion Monster(s) you control leaves the field: You can remove any number of Evolution Counters from this card; Special Summon that many \"Larva Tokens\". You can only use each effect of \"Zerg Hatchery\" once per turn."
+  "desc": "When this card is activated: You can add 1 \"Zerg Queen\" from your Deck to your hand. Each time a \"Zerg\" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 3). During your Main Phase: You can Special Summon up to 2 \"Larva Tokens\" (Insect/EARTH/Level 1/ATK 0/DEF 0), then you can place 1 \"Zerg Drone\" or 1 \"Zerg\" Continuous Spell from your GY on the bottom of your Deck, also you cannot Special Summon from the Extra Deck for the rest of this turn, except \"Zerg\" monsters. If a \"Zerg\" Fusion Monster(s) you control leaves the field: You can remove any number of Evolution Counters from this card; Special Summon that many \"Larva Tokens\". \"Larva Tokens\" cannot be Tributed for a Tribute Summon, or used as material for a Fusion, Synchro, or Link Summon, except for a \"Zerg\" monster. You can only use each effect of \"Zerg Hatchery\" once per turn.",
+  "strings": [
+   "Activate this card",
+   "Add 1 \"Zerg Queen\" from your Deck to your hand?",
+   "Special Summon up to 2 \"Larva Tokens\"",
+   "Remove Evolution Counters and Special Summon that many \"Larva Tokens\"",
+   "Place 1 \"Zerg Drone\" or 1 \"Zerg\" Continuous Spell from your GY on the bottom of your Deck?",
+   "Choose how many \"Larva Tokens\" to Special Summon",
+   "Choose how many Evolution Counters to remove",
+   "Can be Fusion, Synchro, or Link Material only for a \"Zerg\" monster",
+   "You cannot Special Summon from the Extra Deck for the rest of this turn, except \"Zerg\" monsters"
+  ]
  },
  {
   "id": 270000607,
@@ -135,7 +169,8 @@
   "setcodes": [
    "0xe06"
   ],
-  "desc": "Each time \"Zerg Zerglings\" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). \"Zerg Zerglings\" you control gains 400 ATK for each Evolution Counter on this card."
+  "desc": "Each time \"Zerg Zerglings\" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). \"Zerg Zerglings\" you control gains 400 ATK for each Evolution Counter on this card.",
+  "strings": []
  },
  {
   "id": 270000608,
@@ -148,7 +183,8 @@
   "setcodes": [
    "0xe06"
   ],
-  "desc": "Each time \"Zerg Hydralisk\" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). \"Zerg Hydralisk\" you control gains 400 ATK for each Evolution Counter on this card."
+  "desc": "Each time \"Zerg Hydralisk\" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). \"Zerg Hydralisk\" you control gains 400 ATK for each Evolution Counter on this card.",
+  "strings": []
  },
  {
   "id": 270000609,
@@ -161,7 +197,8 @@
   "setcodes": [
    "0xe06"
   ],
-  "desc": "Each time \"Zerg Mutalisk\" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). \"Zerg Mutalisk\" you control gains 400 ATK for each Evolution Counter on this card."
+  "desc": "Each time \"Zerg Mutalisk\" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). \"Zerg Mutalisk\" you control gains 400 ATK for each Evolution Counter on this card.",
+  "strings": []
  },
  {
   "id": 270000610,
@@ -174,7 +211,8 @@
   "setcodes": [
    "0xe06"
   ],
-  "desc": "Each time \"Zerg Ultralisk\" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). \"Zerg Ultralisk\" you control gains 400 ATK for each Evolution Counter on this card."
+  "desc": "Each time \"Zerg Ultralisk\" is Special Summoned to your field, place 1 Evolution Counter on this card (max. 2). \"Zerg Ultralisk\" you control gains 400 ATK for each Evolution Counter on this card.",
+  "strings": []
  },
  {
   "id": 270000611,
@@ -187,6 +225,28 @@
   "setcodes": [
    "0xe06"
   ],
-  "desc": "During the Main Phase: Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a \"Zerg\" Continuous Spell you control, using monsters you control as material. During your Main Phase, except the turn this card was sent to the GY: You can return 1 \"Zerg\" Fusion Monster you control to the Extra Deck; Set this card from your GY, but banish it when it leaves the field. You can only use each effect of \"Zerg Nydus Network\" once per turn."
+  "desc": "During the Main Phase: Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a \"Zerg\" Continuous Spell you control, using monsters you control as material. During your Main Phase, except the turn this card was sent to the GY: You can return 1 \"Zerg\" Fusion Monster you control to the Extra Deck; Set this card from your GY, but banish it when it leaves the field. You can only use each effect of \"Zerg Nydus Network\" once per turn.",
+  "strings": [
+   "Fusion Summon 1 Fusion Monster that mentions a \"Zerg\" Continuous Spell you control",
+   "Set this card from your GY"
+  ]
+ },
+ {
+  "id": 270000699,
+  "name": "Larva Token",
+  "ot": "custom",
+  "type": [
+   "monster",
+   "normal",
+   "token"
+  ],
+  "race": "insect",
+  "attribute": "earth",
+  "level": 1,
+  "atk": 0,
+  "def": 0,
+  "setcodes": [],
+  "desc": "This card can be used as a \"Larva Token\".",
+  "strings": []
  }
 ]
