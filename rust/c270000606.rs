@@ -104,7 +104,7 @@ fn tktg(d: &mut Duel, a: &EffArgs) -> bool {
     true
 }
 fn tdfilter(d: &mut Duel, c: CardId) -> bool {
-    (card::is_code(d, c, &[CARD_DRONE]) || (card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_continuous_spell(d, c))) && card::is_able_to_deck(d, c)
+    (card::is_code(d, c, &[CARD_DRONE]) || (card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_continuous_trap(d, c))) && card::is_able_to_deck(d, c)
 }
 fn tkop(d: &mut Duel, a: &EffArgs) {
     let e = a.e;

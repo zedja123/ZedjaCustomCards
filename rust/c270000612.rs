@@ -26,7 +26,7 @@ fn thfilter(d: &mut Duel, c: CardId) -> bool {
     card::is_code(d, c, &[CARD_DRONE, CARD_QUEEN]) && card::is_able_to_hand(d, c, None)
 }
 fn structfilter(d: &mut Duel, c: CardId) -> bool {
-    card::is_faceup(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_continuous_spell(d, c)
+    card::is_faceup(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_continuous_trap(d, c)
 }
 fn target(d: &mut Duel, a: &EffArgs) -> bool {
     let tp = a.tp;

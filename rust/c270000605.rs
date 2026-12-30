@@ -51,7 +51,7 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     effect::set_target(d, e2, Some(cost_target(burrowtg)));
     effect::set_operation(d, e2, Some(operation(burrowop)));
     card::register_effect(d, c, e2, false);
-    // Destroy cards your opponent controls, up to the number of "Zerg" Continuous Spells you control
+    // Destroy cards your opponent controls, up to the number of "Zerg" Continuous Traps you control
     let e3 = effect::create_effect(d, c);
     effect::set_description(d, e3, aux::stringid(ID, 0));
     effect::set_category(d, e3, CATEGORY_DESTROY);
@@ -118,7 +118,7 @@ fn evolution(d: &mut Duel, tp: u8) -> i64 {
     group::get_max_group(d, &g, &|d, c| card::get_counter(d, c, COUNTER_EVOLUTION as u16) as i64).map_or(0, |(_, n)| n)
 }
 fn ctfilter(d: &mut Duel, c: CardId) -> bool {
-    card::is_faceup(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_continuous_spell(d, c)
+    card::is_faceup(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_continuous_trap(d, c)
 }
 fn target(d: &mut Duel, a: &EffArgs) -> bool {
     let tp = a.tp;
