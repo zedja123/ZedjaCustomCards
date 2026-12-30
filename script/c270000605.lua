@@ -34,7 +34,7 @@ function s.initial_effect(c)
 	e2:SetTarget(s.burrowtg)
 	e2:SetOperation(s.burrowop)
 	c:RegisterEffect(e2)
-	--Destroy cards your opponent controls, up to the number of "Zerg" Continuous Spells you control
+	--Destroy cards your opponent controls, up to the number of "Zerg" Continuous Traps you control
 	local e3=Effect.CreateEffect(c)
 	e3:SetDescription(aux.Stringid(id,0))
 	e3:SetCategory(CATEGORY_DESTROY)
@@ -86,7 +86,7 @@ function s.evolution(tp)
 	return #g>0 and g:GetMaxGroup(Card.GetCounter,COUNTER_EVOLUTION):GetFirst():GetCounter(COUNTER_EVOLUTION) or 0
 end
 function s.ctfilter(c)
-	return c:IsFaceup() and c:IsSetCard(SET_ZERG) and c:IsContinuousSpell()
+	return c:IsFaceup() and c:IsSetCard(SET_ZERG) and c:IsContinuousTrap()
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	local g=Duel.GetFieldGroup(tp,0,LOCATION_ONFIELD)

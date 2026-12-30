@@ -4,7 +4,7 @@
 local SET_ZERG=0xe06
 local s,id=GetID()
 function s.initial_effect(c)
-	--Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Spell you control, using monsters you control as material
+	--Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Trap you control, using monsters you control as material
 	local e1=Fusion.CreateSummonEff({handler=c,fusfilter=s.fusfilter,matfilter=Fusion.OnFieldMat})
 	e1:SetDescription(aux.Stringid(id,0))
 	e1:SetCountLimit(1,id)
@@ -26,7 +26,7 @@ function s.initial_effect(c)
 end
 s.listed_series={SET_ZERG}
 function s.structfilter(c,fc)
-	return c:IsFaceup() and c:IsSetCard(SET_ZERG) and c:IsContinuousSpell() and fc:ListsCode(c:GetCode())
+	return c:IsFaceup() and c:IsSetCard(SET_ZERG) and c:IsContinuousTrap() and fc:ListsCode(c:GetCode())
 end
 function s.fusfilter(c,tp)
 	return Duel.IsExistingMatchingCard(s.structfilter,tp,LOCATION_ONFIELD,0,1,nil,c)

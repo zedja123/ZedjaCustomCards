@@ -3,6 +3,7 @@
 --scripted by Zedja
 local SET_ZERG=0xe06
 local COUNTER_EVOLUTION=0xe06
+local CARD_HATCHERY=270000606
 local CARD_ZERGLINGS=270000602
 local s,id=GetID()
 function s.initial_effect(c)
@@ -12,7 +13,14 @@ function s.initial_effect(c)
 	local e0=Effect.CreateEffect(c)
 	e0:SetType(EFFECT_TYPE_ACTIVATE)
 	e0:SetCode(EVENT_FREE_CHAIN)
+	e0:SetHintTiming(0,TIMING_MAIN_END|TIMINGS_CHECK_MONSTER)
 	c:RegisterEffect(e0)
+	--If you control "Zerg Hatchery", you can activate this card from your hand
+	local e00=Effect.CreateEffect(c)
+	e00:SetType(EFFECT_TYPE_SINGLE)
+	e00:SetCode(EFFECT_TRAP_ACT_IN_HAND)
+	e00:SetCondition(s.handcon)
+	c:RegisterEffect(e00)
 	--Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_CONTINUOUS)
@@ -32,9 +40,12 @@ function s.initial_effect(c)
 	c:RegisterEffect(e2)
 	--"Zerg Zerglings" gains effects, based on the number of Evolution Counters: the other steps are in its own script
 end
-s.listed_names={CARD_ZERGLINGS}
+s.listed_names={CARD_HATCHERY,CARD_ZERGLINGS}
 s.listed_series={SET_ZERG}
 s.counter_place_list={COUNTER_EVOLUTION}
+function s.handcon(e)
+	return Duel.IsExistingMatchingCard(aux.FaceupFilter(Card.IsCode,CARD_HATCHERY),e:GetHandlerPlayer(),LOCATION_ONFIELD,0,1,nil)
+end
 function s.ctfilter(c,tp)
 	return c:IsFaceup() and c:IsSetCard(SET_ZERG) and c:IsFusionMonster() and c:IsControler(tp)
 end

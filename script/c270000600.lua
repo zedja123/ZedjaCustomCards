@@ -20,7 +20,7 @@ function s.initial_effect(c)
 	local e2=e1:Clone()
 	e2:SetCode(EVENT_SPSUMMON_SUCCESS)
 	c:RegisterEffect(e2)
-	--Place 1 "Zerg" Continuous Spell from your Deck face-up in your Spell & Trap Zone
+	--Place 1 "Zerg" Continuous Trap from your Deck face-up in your Spell & Trap Zone
 	local e3=Effect.CreateEffect(c)
 	e3:SetDescription(aux.Stringid(id,1))
 	e3:SetType(EFFECT_TYPE_IGNITION)
@@ -49,7 +49,7 @@ function s.thop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 function s.plfilter(c,tp)
-	return c:IsSetCard(SET_ZERG) and c:IsContinuousSpell() and not c:IsForbidden() and c:CheckUniqueOnField(tp)
+	return c:IsSetCard(SET_ZERG) and c:IsContinuousTrap() and not c:IsForbidden() and c:CheckUniqueOnField(tp)
 end
 function s.pltg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.GetLocationCount(tp,LOCATION_SZONE)>0

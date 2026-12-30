@@ -45,7 +45,7 @@ function s.initial_effect(c)
 	e4:SetTarget(s.dronetg)
 	e4:SetOperation(s.droneop)
 	c:RegisterEffect(e4)
-	--Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Spell you control, using monsters you control as material
+	--Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Trap you control, using monsters you control as material
 	local fusion_params={handler=c,fusfilter=s.fusfilter,matfilter=Fusion.OnFieldMat}
 	local e5=Effect.CreateEffect(c)
 	e5:SetDescription(aux.Stringid(id,5))
@@ -105,7 +105,7 @@ function s.droneop(e,tp,eg,ep,ev,re,r,rp)
 	end
 end
 function s.structfilter(c,fc)
-	return c:IsFaceup() and c:IsSetCard(SET_ZERG) and c:IsContinuousSpell() and fc:ListsCode(c:GetCode())
+	return c:IsFaceup() and c:IsSetCard(SET_ZERG) and c:IsContinuousTrap() and fc:ListsCode(c:GetCode())
 end
 function s.fusfilter(c,tp)
 	return Duel.IsExistingMatchingCard(s.structfilter,tp,LOCATION_ONFIELD,0,1,nil,c)

@@ -87,7 +87,7 @@ function s.tktg(e,tp,eg,ep,ev,re,r,rp,chk)
 	Duel.SetPossibleOperationInfo(0,CATEGORY_TODECK,nil,1,tp,LOCATION_GRAVE)
 end
 function s.tdfilter(c)
-	return (c:IsCode(CARD_DRONE) or (c:IsSetCard(SET_ZERG) and c:IsContinuousSpell())) and c:IsAbleToDeck()
+	return (c:IsCode(CARD_DRONE) or (c:IsSetCard(SET_ZERG) and c:IsContinuousTrap())) and c:IsAbleToDeck()
 end
 function s.tkop(e,tp,eg,ep,ev,re,r,rp)
 	local ft=math.min(s.maxlarva(tp),2)
