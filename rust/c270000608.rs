@@ -5,9 +5,10 @@ use super::prelude::*;
 pub const ID: u32 = 270000608;
 const SET_ZERG: u32 = 0xe06;
 const COUNTER_EVOLUTION: u32 = 0xe06;
+const CARD_HATCHERY: u32 = 270000606;
 const CARD_HYDRALISK: u32 = 270000603;
 
-pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[CARD_HYDRALISK], listed_series: &[SET_ZERG], counter_place_list: &[COUNTER_EVOLUTION], ..ScriptInfo::DEFAULT };
+pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[CARD_HATCHERY, CARD_HYDRALISK], listed_series: &[SET_ZERG], counter_place_list: &[COUNTER_EVOLUTION], ..ScriptInfo::DEFAULT };
 
 pub fn initial_effect(d: &mut Duel, c: CardId) {
     card::enable_counter_permit(d, c, COUNTER_EVOLUTION as u16, None, None);
@@ -16,7 +17,14 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     let e0 = effect::create_effect(d, c);
     effect::set_type(d, e0, EFFECT_TYPE_ACTIVATE);
     effect::set_code(d, e0, EVENT_FREE_CHAIN);
+    effect::set_hint_timing(d, e0, 0, Some(TIMING_MAIN_END | TIMINGS_CHECK_MONSTER));
     card::register_effect(d, c, e0, false);
+    // If you control "Zerg Hatchery", you can activate this card from your hand
+    let e00 = effect::create_effect(d, c);
+    effect::set_type(d, e00, EFFECT_TYPE_SINGLE);
+    effect::set_code(d, e00, EFFECT_TRAP_ACT_IN_HAND);
+    effect::set_condition(d, e00, Some(condition(handcon)));
+    card::register_effect(d, c, e00, false);
     // Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card
     let e1 = effect::create_effect(d, c);
     effect::set_type(d, e1, EFFECT_TYPE_FIELD + EFFECT_TYPE_CONTINUOUS);
@@ -25,6 +33,10 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     effect::set_operation(d, e1, Some(operation(ctop)));
     card::register_effect(d, c, e1, false);
     // "Zerg Hydralisk" gains effects, based on the number of Evolution Counters: the steps are in its own script
+}
+fn handcon(d: &mut Duel, a: &EffArgs) -> bool {
+    let p = effect::get_handler_player(d, a.e);
+    duel::is_existing_matching_card(d, Some(&aux::faceup_filter(|d, c| card::is_code(d, c, &[CARD_HATCHERY]))), p, LOCATION_ONFIELD, 0, 1, NO_EX)
 }
 fn ctfilter(d: &mut Duel, c: CardId, tp: u8) -> bool {
     card::is_faceup(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_fusion_monster(d, c) && card::is_controler(d, c, tp)

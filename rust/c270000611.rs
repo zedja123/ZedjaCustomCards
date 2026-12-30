@@ -8,7 +8,7 @@ const SET_ZERG: u32 = 0xe06;
 pub const INFO: ScriptInfo = ScriptInfo { listed_series: &[SET_ZERG], ..ScriptInfo::DEFAULT };
 
 pub fn initial_effect(d: &mut Duel, c: CardId) {
-    // Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Spell you control, using monsters you control as material
+    // Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Trap you control, using monsters you control as material
     let p = fusion::SummonEff { fusfilter: Some(std::sync::Arc::new(fusfilter)), matfilter: Some(fusion::on_field_mat()), ..Default::default() };
     let e1 = fusion::create_summon_eff(d, c, p);
     effect::set_description(d, e1, aux::stringid(ID, 0));
@@ -30,7 +30,7 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     card::register_effect(d, c, e2, false);
 }
 fn structfilter(d: &mut Duel, c: CardId, fc: CardId) -> bool {
-    card::is_faceup(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_continuous_spell(d, c) && { let v1 = card::get_code(d, c)[0]; card::lists_code(d, fc, &[v1]) }
+    card::is_faceup(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_continuous_trap(d, c) && { let v1 = card::get_code(d, c)[0]; card::lists_code(d, fc, &[v1]) }
 }
 fn fusfilter(d: &mut Duel, c: CardId, tp: u8) -> bool {
     duel::is_existing_matching_card(d, Some(&|d, x| structfilter(d, x, c)), tp, LOCATION_ONFIELD, 0, 1, NO_EX)
