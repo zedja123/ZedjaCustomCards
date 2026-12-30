@@ -112,17 +112,17 @@ be negated; the other effects of the units can.
 
 **Zerg Hydralisk** (Level 5, EARTH Insect, ATK 2000/DEF 1000)
 
-> 2 "Larva Tokens"
+> "Larva Token" + "Larva Token"
 > Must be either Fusion Summoned with "Zerg Nydus Network", or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Hydralisk Den". You can only Special Summon "Zerg Hydralisk(s)" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can target 1 monster your opponent controls (or up to 2, if you control "Zerg Hydralisk Den" with 2 Evolution Counters); destroy them.
 
 **Zerg Mutalisk** (Level 5, WIND Insect, ATK 1800/DEF 1200)
 
-> 2 "Larva Tokens"
+> "Larva Token" + "Larva Token"
 > Must be either Fusion Summoned with "Zerg Nydus Network", or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Spire". You can only Special Summon "Zerg Mutalisk(s)" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can target 1 card your opponent controls (or up to 2, if you control "Zerg Spire" with 2 Evolution Counters); return them to the hand.
 
 **Zerg Ultralisk** (Level 10, EARTH Insect, ATK 3500/DEF 3000)
 
-> 3 "Larva Tokens"
+> "Larva Token" + "Larva Token" + "Larva Token"
 > Must be either Fusion Summoned with "Zerg Nydus Network", or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Ultralisk Cavern". You can only Special Summon "Zerg Ultralisk(s)" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can destroy cards your opponent controls, up to the number of "Zerg" Continuous Spells you control.
 
 **Zerg Hatchery** (field spell)
@@ -196,6 +196,8 @@ certain Spell on the field for its Contact Fusion.
 | 2026-12-29 | All 12 texts approved; Nydus Network Fusion Summons | Miguel |
 | 2026-12-29 | Drone also finds Nydus Network; Nydus Network returns a unit as cost | Miguel |
 | 2026-12-29 | Larvae shielded from other decks, and the Extra Deck limit kept | Miguel |
+| 2026-12-29 | Material line repeats the name, as "Cyber Twin Dragon" does | Miguel |
+| 2026-12-29 | Pictures in the style of the Hydralisk sample; Miguel makes them with Midjourney | Miguel |
 
 ## Open problems
 

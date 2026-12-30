@@ -80,7 +80,7 @@
   "setcodes": [
    "0xe06"
   ],
-  "desc": "2 \"Larva Tokens\"\nMust be either Fusion Summoned with \"Zerg Nydus Network\", or Special Summoned (from your Extra Deck) by Tributing the above cards while you control \"Zerg Hydralisk Den\". You can only Special Summon \"Zerg Hydralisk(s)\" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can target 1 monster your opponent controls (or up to 2, if you control \"Zerg Hydralisk Den\" with 2 Evolution Counters); destroy them.",
+  "desc": "\"Larva Token\" + \"Larva Token\"\nMust be either Fusion Summoned with \"Zerg Nydus Network\", or Special Summoned (from your Extra Deck) by Tributing the above cards while you control \"Zerg Hydralisk Den\". You can only Special Summon \"Zerg Hydralisk(s)\" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can target 1 monster your opponent controls (or up to 2, if you control \"Zerg Hydralisk Den\" with 2 Evolution Counters); destroy them.",
   "race": "insect",
   "attribute": "earth",
   "level": 5,
@@ -102,7 +102,7 @@
   "setcodes": [
    "0xe06"
   ],
-  "desc": "2 \"Larva Tokens\"\nMust be either Fusion Summoned with \"Zerg Nydus Network\", or Special Summoned (from your Extra Deck) by Tributing the above cards while you control \"Zerg Spire\". You can only Special Summon \"Zerg Mutalisk(s)\" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can target 1 card your opponent controls (or up to 2, if you control \"Zerg Spire\" with 2 Evolution Counters); return them to the hand.",
+  "desc": "\"Larva Token\" + \"Larva Token\"\nMust be either Fusion Summoned with \"Zerg Nydus Network\", or Special Summoned (from your Extra Deck) by Tributing the above cards while you control \"Zerg Spire\". You can only Special Summon \"Zerg Mutalisk(s)\" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can target 1 card your opponent controls (or up to 2, if you control \"Zerg Spire\" with 2 Evolution Counters); return them to the hand.",
   "race": "insect",
   "attribute": "wind",
   "level": 5,
@@ -124,7 +124,7 @@
   "setcodes": [
    "0xe06"
   ],
-  "desc": "3 \"Larva Tokens\"\nMust be either Fusion Summoned with \"Zerg Nydus Network\", or Special Summoned (from your Extra Deck) by Tributing the above cards while you control \"Zerg Ultralisk Cavern\". You can only Special Summon \"Zerg Ultralisk(s)\" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can destroy cards your opponent controls, up to the number of \"Zerg\" Continuous Spells you control.",
+  "desc": "\"Larva Token\" + \"Larva Token\" + \"Larva Token\"\nMust be either Fusion Summoned with \"Zerg Nydus Network\", or Special Summoned (from your Extra Deck) by Tributing the above cards while you control \"Zerg Ultralisk Cavern\". You can only Special Summon \"Zerg Ultralisk(s)\" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. If this card is Special Summoned: You can destroy cards your opponent controls, up to the number of \"Zerg\" Continuous Spells you control.",
   "race": "insect",
   "attribute": "earth",
   "level": 10,
