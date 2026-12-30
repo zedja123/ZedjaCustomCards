@@ -1,0 +1,46 @@
+//! Zerg Spire
+//! Port of the Lua script by Zedja. The Lua script is the source: change it first.
+use super::prelude::*;
+
+pub const ID: u32 = 270000609;
+const COUNTER_EVOLUTION: u32 = 0xe06;
+const CARD_MUTALISK: u32 = 270000604;
+
+pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[CARD_MUTALISK], counter_place_list: &[COUNTER_EVOLUTION], ..ScriptInfo::DEFAULT };
+
+pub fn initial_effect(d: &mut Duel, c: CardId) {
+    card::enable_counter_permit(d, c, COUNTER_EVOLUTION as u16, None, None);
+    card::set_counter_limit(d, c, COUNTER_EVOLUTION as u16, 2);
+    // Activate
+    let e0 = effect::create_effect(d, c);
+    effect::set_type(d, e0, EFFECT_TYPE_ACTIVATE);
+    effect::set_code(d, e0, EVENT_FREE_CHAIN);
+    card::register_effect(d, c, e0, false);
+    // Each time "Zerg Mutalisk" is Special Summoned to your field, place 1 Evolution Counter on this card
+    let e1 = effect::create_effect(d, c);
+    effect::set_type(d, e1, EFFECT_TYPE_FIELD + EFFECT_TYPE_CONTINUOUS);
+    effect::set_code(d, e1, EVENT_SPSUMMON_SUCCESS);
+    effect::set_range(d, e1, LOCATION_SZONE);
+    effect::set_operation(d, e1, Some(operation(ctop)));
+    card::register_effect(d, c, e1, false);
+    // "Zerg Mutalisk" you control gains 400 ATK for each Evolution Counter on this card
+    let e2 = effect::create_effect(d, c);
+    effect::set_type(d, e2, EFFECT_TYPE_FIELD);
+    effect::set_code(d, e2, EFFECT_UPDATE_ATTACK);
+    effect::set_range(d, e2, LOCATION_SZONE);
+    effect::set_target_range(d, e2, LOCATION_MZONE, 0);
+    effect::set_target(d, e2, Some(effect_card_fn(|d, _e, c| card::is_code(d, c, &[CARD_MUTALISK]))));
+    effect::set_value_fn(d, e2, effect_card_value(|d, e, _c| ({ let v1 = effect::get_handler(d, e).nil(); card::get_counter(d, v1, COUNTER_EVOLUTION as u16) * 400 }) as i64));
+    card::register_effect(d, c, e2, false);
+}
+fn ctfilter(d: &mut Duel, c: CardId, tp: u8) -> bool {
+    card::is_faceup(d, c) && card::is_code(d, c, &[CARD_MUTALISK]) && card::is_controler(d, c, tp)
+}
+fn ctop(d: &mut Duel, a: &EffArgs) {
+    let tp = a.tp;
+    let eg = a.eg.clone();
+    if group::is_exists(d, eg.as_ref().nil(), &|d, c| ctfilter(d, c, tp), 1, NO_EX) {
+        let h = effect::get_handler(d, a.e).nil();
+        card::add_counter(d, h, COUNTER_EVOLUTION as u16, 1, false);
+    }
+}
