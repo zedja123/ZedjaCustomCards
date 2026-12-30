@@ -174,7 +174,7 @@
   "setcodes": [
    "0xe06"
   ],
-  "desc": "If you control \"Zerg Hatchery\", you can activate this card from your hand. Each time a \"Zerg\" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). \"Zerg Zerglings\" you control gains these effects, based on the number of Evolution Counters on this card.\n● 1+: It can make a second attack during each Battle Phase.\n● 3+: When you activate its effect, you can activate both of the listed effects, in sequence, instead of 1.\n● 5+: Each of its listed effects can target up to 2 cards.",
+  "desc": "If you control \"Zerg Hatchery\", you can activate this card from your hand. Each time a \"Zerg\" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). \"Zerg Zerglings\" you control gains these effects, based on the number of Evolution Counters on this card.\n● 1+: This card can make a second attack during each Battle Phase.\n● 3+: When you activate this card's effect, you can activate both of the listed effects, in sequence, instead of 1.\n● 5+: Each of this card's listed effects can target up to 2 cards.",
   "strings": []
  },
  {
@@ -188,7 +188,7 @@
   "setcodes": [
    "0xe06"
   ],
-  "desc": "If you control \"Zerg Hatchery\", you can activate this card from your hand. Each time a \"Zerg\" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). \"Zerg Hydralisk\" you control gains these effects, based on the number of Evolution Counters on this card.\n● 1+: Each time its effect destroys a monster(s), inflict 500 damage to your opponent for each.\n● 3+: Its effect can target up to 2 monsters.\n● 5+: Monsters destroyed by its effect are banished instead of being sent to the GY.",
+  "desc": "If you control \"Zerg Hatchery\", you can activate this card from your hand. Each time a \"Zerg\" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). \"Zerg Hydralisk\" you control gains these effects, based on the number of Evolution Counters on this card.\n● 1+: Each time this card's effect destroys a monster(s), inflict 500 damage to your opponent for each.\n● 3+: This card's effect can target up to 2 monsters.\n● 5+: Monsters destroyed by this card's effect are banished instead of being sent to the GY.",
   "strings": []
  },
  {
@@ -202,7 +202,7 @@
   "setcodes": [
    "0xe06"
   ],
-  "desc": "If you control \"Zerg Hatchery\", you can activate this card from your hand. Each time a \"Zerg\" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). \"Zerg Mutalisk\" you control gains these effects, based on the number of Evolution Counters on this card.\n● 1+: It can attack directly.\n● 3+: Its effect can target up to 2 cards.\n● 5+: Cards targeted by its effect are shuffled into the Deck instead of being returned to the hand.",
+  "desc": "If you control \"Zerg Hatchery\", you can activate this card from your hand. Each time a \"Zerg\" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). \"Zerg Mutalisk\" you control gains these effects, based on the number of Evolution Counters on this card.\n● 1+: This card can attack directly.\n● 3+: This card's effect can target up to 2 cards.\n● 5+: Cards targeted by this card's effect are shuffled into the Deck instead of being returned to the hand.",
   "strings": []
  },
  {
@@ -216,7 +216,7 @@
   "setcodes": [
    "0xe06"
   ],
-  "desc": "If you control \"Zerg Hatchery\", you can activate this card from your hand. Each time a \"Zerg\" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). \"Zerg Ultralisk\" you control gains these effects, based on the number of Evolution Counters on this card.\n● 1+: It cannot be destroyed by battle.\n● 3+: It cannot be destroyed by your opponent's card effects.\n● 5+: Your opponent cannot activate cards or effects in response to its effect's activation.",
+  "desc": "If you control \"Zerg Hatchery\", you can activate this card from your hand. Each time a \"Zerg\" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). \"Zerg Ultralisk\" you control gains these effects, based on the number of Evolution Counters on this card.\n● 1+: This card cannot be destroyed by battle.\n● 3+: This card cannot be destroyed by your opponent's card effects.\n● 5+: Your opponent cannot activate cards or effects in response to the activation of this card's effect.",
   "strings": []
  },
  {
