@@ -52,6 +52,25 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     effect::set_target(d, e4, Some(cost_target(dronetg)));
     effect::set_operation(d, e4, Some(operation(droneop)));
     card::register_effect(d, c, e4, false);
+    // Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Spell you control, using monsters you control as material
+    let fusion_params = fusion::SummonEff { fusfilter: Some(std::sync::Arc::new(fusfilter)), matfilter: Some(fusion::on_field_mat()), ..Default::default() };
+    let e5 = effect::create_effect(d, c);
+    effect::set_description(d, e5, aux::stringid(ID, 5));
+    effect::set_category(d, e5, CATEGORY_SPECIAL_SUMMON + CATEGORY_FUSION_SUMMON);
+    effect::set_type(d, e5, EFFECT_TYPE_QUICK_O);
+    effect::set_code(d, e5, EVENT_FREE_CHAIN);
+    effect::set_range(d, e5, LOCATION_MZONE);
+    effect::set_count_limit(d, e5, 1, ID, 3, 0);
+    effect::set_hint_timing(d, e5, 0, Some(TIMING_MAIN_END | TIMINGS_CHECK_MONSTER));
+    effect::set_condition(d, e5, Some(condition(|d, a| {
+        let tp = a.tp;
+        duel::is_main_phase(d, Some(1 - tp))
+    })));
+    let tg = fusion::summon_eff_tg(d, fusion_params.clone());
+    effect::set_target(d, e5, Some(tg));
+    let op = fusion::summon_eff_op(d, fusion_params);
+    effect::set_operation(d, e5, Some(op));
+    card::register_effect(d, c, e5, false);
 }
 fn selfsptg(d: &mut Duel, a: &EffArgs) -> bool {
     let e = a.e;
@@ -120,6 +139,12 @@ fn droneop(d: &mut Duel, a: &EffArgs) {
     if !g.is_empty() {
         duel::special_summon(d, &g, 0, tp, tp, false, false, POS_FACEUP as u8, None);
     }
+}
+fn structfilter(d: &mut Duel, c: CardId, fc: CardId) -> bool {
+    card::is_faceup(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_continuous_spell(d, c) && { let v1 = card::get_code(d, c)[0]; card::lists_code(d, fc, &[v1]) }
+}
+fn fusfilter(d: &mut Duel, c: CardId, tp: u8) -> bool {
+    duel::is_existing_matching_card(d, Some(&|d, x| structfilter(d, x, c)), tp, LOCATION_ONFIELD, 0, 1, NO_EX)
 }
 fn larvasum(d: &mut Duel, _e: EffectId, c: CardId) -> bool {
     !card::is_set_card(d, c, &[SET_ZERG as u16])
