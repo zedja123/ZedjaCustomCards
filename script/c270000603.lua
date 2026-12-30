@@ -1,17 +1,17 @@
 --Zerg Hydralisk
 --Zerg Hydralisk
 --scripted by Zedja
+local SET_ZERG=0xe06
 local COUNTER_EVOLUTION=0xe06
 local TOKEN_LARVA=270000699
 local CARD_HYDRALISK_DEN=270000608
-local CARD_NYDUS_NETWORK=270000611
 local s,id=GetID()
 function s.initial_effect(c)
 	c:EnableReviveLimit()
 	c:SetSPSummonOnce(id)
 	--Fusion Materials: 2 "Larva Tokens"
 	Fusion.AddProcCodeRep(c,TOKEN_LARVA,2,true,true)
-	--Must be either Fusion Summoned with "Zerg Nydus Network", or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Hydralisk Den"
+	--Must be either Fusion Summoned with the effect of a "Zerg" card, or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Hydralisk Den"
 	Fusion.AddContactProc(c,s.contactfil,s.contactop,s.splimit,s.contactcon)
 	--If this face-up card would leave the field, return it to the Extra Deck instead
 	local e1=Effect.CreateEffect(c)
@@ -21,18 +21,32 @@ function s.initial_effect(c)
 	e1:SetCondition(function(e) return e:GetHandler():IsFaceup() and e:GetHandler():GetDestination()~=LOCATION_EXTRA end)
 	e1:SetValue(LOCATION_DECKSHF)
 	c:RegisterEffect(e1)
-	--Destroy 1 monster your opponent controls (or up to 2)
+	--Return this card to the Extra Deck
 	local e2=Effect.CreateEffect(c)
-	e2:SetDescription(aux.Stringid(id,0))
-	e2:SetCategory(CATEGORY_DESTROY)
-	e2:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
-	e2:SetProperty(EFFECT_FLAG_DELAY+EFFECT_FLAG_CARD_TARGET)
-	e2:SetCode(EVENT_SPSUMMON_SUCCESS)
-	e2:SetTarget(s.target)
-	e2:SetOperation(s.operation)
+	e2:SetDescription(aux.Stringid(id,1))
+	e2:SetCategory(CATEGORY_TOEXTRA)
+	e2:SetType(EFFECT_TYPE_QUICK_O)
+	e2:SetCode(EVENT_FREE_CHAIN)
+	e2:SetRange(LOCATION_MZONE)
+	e2:SetCountLimit(1,id)
+	e2:SetHintTiming(0,TIMING_MAIN_END|TIMINGS_CHECK_MONSTER_E)
+	e2:SetCost(s.burrowcost)
+	e2:SetTarget(s.burrowtg)
+	e2:SetOperation(s.burrowop)
 	c:RegisterEffect(e2)
+	--Destroy 1 monster your opponent controls
+	local e3=Effect.CreateEffect(c)
+	e3:SetDescription(aux.Stringid(id,0))
+	e3:SetCategory(CATEGORY_DESTROY)
+	e3:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
+	e3:SetProperty(EFFECT_FLAG_DELAY+EFFECT_FLAG_CARD_TARGET)
+	e3:SetCode(EVENT_SPSUMMON_SUCCESS)
+	e3:SetTarget(s.target)
+	e3:SetOperation(s.operation)
+	c:RegisterEffect(e3)
 end
-s.listed_names={id,TOKEN_LARVA,CARD_HYDRALISK_DEN,CARD_NYDUS_NETWORK}
+s.listed_names={id,TOKEN_LARVA,CARD_HYDRALISK_DEN}
+s.listed_series={SET_ZERG}
 function s.contactfil(tp)
 	return Duel.GetReleaseGroup(tp)
 end
@@ -40,25 +54,54 @@ function s.contactop(g)
 	Duel.Release(g,REASON_COST|REASON_MATERIAL)
 end
 function s.splimit(e,se,sp,st)
-	return (st&SUMMON_TYPE_FUSION)==SUMMON_TYPE_FUSION and se and se:GetHandler():IsCode(CARD_NYDUS_NETWORK)
+	return (st&SUMMON_TYPE_FUSION)==SUMMON_TYPE_FUSION and se and se:GetHandler():IsSetCard(SET_ZERG)
 end
 function s.contactcon(tp)
 	return Duel.IsExistingMatchingCard(aux.FaceupFilter(Card.IsCode,CARD_HYDRALISK_DEN),tp,LOCATION_ONFIELD,0,1,nil)
 end
-function s.evolvedfilter(c)
-	return c:IsFaceup() and c:IsCode(CARD_HYDRALISK_DEN) and c:GetCounter(COUNTER_EVOLUTION)==2
+function s.burrowfilter(c,tp)
+	return c:IsFaceup() and c:IsSetCard(SET_ZERG) and c:IsCanRemoveCounter(tp,COUNTER_EVOLUTION,2,REASON_COST)
+end
+function s.burrowcost(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then return Duel.IsExistingMatchingCard(s.burrowfilter,tp,LOCATION_ONFIELD,0,1,nil,tp) end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FACEUP)
+	local g=Duel.SelectMatchingCard(tp,s.burrowfilter,tp,LOCATION_ONFIELD,0,1,1,nil,tp)
+	Duel.HintSelection(g)
+	g:GetFirst():RemoveCounter(tp,COUNTER_EVOLUTION,2,REASON_COST)
+end
+function s.burrowtg(e,tp,eg,ep,ev,re,r,rp,chk)
+	local c=e:GetHandler()
+	if chk==0 then return c:IsAbleToExtra() end
+	Duel.SetOperationInfo(0,CATEGORY_TOEXTRA,c,1,tp,0)
+end
+function s.burrowop(e,tp,eg,ep,ev,re,r,rp)
+	local c=e:GetHandler()
+	if c:IsRelateToEffect(e) then
+		Duel.SendtoDeck(c,nil,SEQ_DECKSHUFFLE,REASON_EFFECT)
+	end
+end
+--Highest number of Evolution Counters on a "Zerg Hydralisk Den" you control
+function s.evolution(tp)
+	local g=Duel.GetMatchingGroup(aux.FaceupFilter(Card.IsCode,CARD_HYDRALISK_DEN),tp,LOCATION_ONFIELD,0,nil):Filter(aux.NOT(Card.IsDisabled),nil)
+	return #g>0 and g:GetMaxGroup(Card.GetCounter,COUNTER_EVOLUTION):GetFirst():GetCounter(COUNTER_EVOLUTION) or 0
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 	if chkc then return chkc:IsControler(1-tp) and chkc:IsLocation(LOCATION_MZONE) end
 	if chk==0 then return Duel.IsExistingTarget(aux.TRUE,tp,0,LOCATION_MZONE,1,nil) end
-	local ct=Duel.IsExistingMatchingCard(s.evolvedfilter,tp,LOCATION_ONFIELD,0,1,nil) and 2 or 1
+	local evo=s.evolution(tp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
-	local g=Duel.SelectTarget(tp,aux.TRUE,tp,0,LOCATION_MZONE,1,ct,nil)
+	local g=Duel.SelectTarget(tp,aux.TRUE,tp,0,LOCATION_MZONE,1,evo>=3 and 2 or 1,nil)
 	Duel.SetOperationInfo(0,CATEGORY_DESTROY,g,#g,1-tp,0)
+	if evo>=1 then
+		Duel.SetPossibleOperationInfo(0,CATEGORY_DAMAGE,nil,0,1-tp,#g*500)
+	end
 end
 function s.operation(e,tp,eg,ep,ev,re,r,rp)
 	local g=Duel.GetTargetCards(e)
-	if #g>0 then
-		Duel.Destroy(g,REASON_EFFECT)
+	if #g==0 then return end
+	local evo=s.evolution(tp)
+	local ct=Duel.Destroy(g,REASON_EFFECT,evo>=5 and LOCATION_REMOVED or LOCATION_GRAVE)
+	if ct>0 and evo>=1 then
+		Duel.Damage(1-tp,ct*500,REASON_EFFECT)
 	end
 end
