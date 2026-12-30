@@ -4,7 +4,7 @@
   animated_sheet.py <video> <passcode> [--start SECONDS] [--crossfade FRAMES]
 
 The client reads the sheet like this, so nothing else describes it:
-- frames of 256x256 pixels, left to right and then top to bottom, at most 8 per row and 8 rows;
+- frames of 192x192 pixels, left to right and then top to bottom, at most 8 per row and 8 rows;
 - 12 frames per second, all of the sheet, then from the start again.
 So the sheet must be full: the video is played a little slower or faster to fill the nearest full grid, and nothing
 of its loop is left out. Only a video longer than 64 frames (5.3 s) is cut.
@@ -21,9 +21,9 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-SIZE = 256
+SIZE = 192
 FPS = 12
-SIDE = 8  # frames in a row or a column: 2048 pixels, which every phone takes
+SIDE = 8  # frames in a row or a column: 1536 pixels, which every phone takes
 
 
 def grid(frames):
