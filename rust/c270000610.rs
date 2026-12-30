@@ -3,38 +3,57 @@
 use super::prelude::*;
 
 pub const ID: u32 = 270000610;
+const SET_ZERG: u32 = 0xe06;
 const COUNTER_EVOLUTION: u32 = 0xe06;
 const CARD_ULTRALISK: u32 = 270000605;
 
-pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[CARD_ULTRALISK], counter_place_list: &[COUNTER_EVOLUTION], ..ScriptInfo::DEFAULT };
+pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[CARD_ULTRALISK], listed_series: &[SET_ZERG], counter_place_list: &[COUNTER_EVOLUTION], ..ScriptInfo::DEFAULT };
 
 pub fn initial_effect(d: &mut Duel, c: CardId) {
     card::enable_counter_permit(d, c, COUNTER_EVOLUTION as u16, None, None);
-    card::set_counter_limit(d, c, COUNTER_EVOLUTION as u16, 2);
+    card::set_counter_limit(d, c, COUNTER_EVOLUTION as u16, 5);
     // Activate
     let e0 = effect::create_effect(d, c);
     effect::set_type(d, e0, EFFECT_TYPE_ACTIVATE);
     effect::set_code(d, e0, EVENT_FREE_CHAIN);
     card::register_effect(d, c, e0, false);
-    // Each time "Zerg Ultralisk" is Special Summoned to your field, place 1 Evolution Counter on this card
+    // Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card
     let e1 = effect::create_effect(d, c);
     effect::set_type(d, e1, EFFECT_TYPE_FIELD + EFFECT_TYPE_CONTINUOUS);
     effect::set_code(d, e1, EVENT_SPSUMMON_SUCCESS);
     effect::set_range(d, e1, LOCATION_SZONE);
     effect::set_operation(d, e1, Some(operation(ctop)));
     card::register_effect(d, c, e1, false);
-    // "Zerg Ultralisk" you control gains 400 ATK for each Evolution Counter on this card
+    // 1+: It cannot be destroyed by battle
     let e2 = effect::create_effect(d, c);
     effect::set_type(d, e2, EFFECT_TYPE_FIELD);
-    effect::set_code(d, e2, EFFECT_UPDATE_ATTACK);
+    effect::set_code(d, e2, EFFECT_INDESTRUCTABLE_BATTLE);
     effect::set_range(d, e2, LOCATION_SZONE);
     effect::set_target_range(d, e2, LOCATION_MZONE, 0);
-    effect::set_target(d, e2, Some(effect_card_fn(|d, _e, c| card::is_code(d, c, &[CARD_ULTRALISK]))));
-    effect::set_value_fn(d, e2, effect_card_value(|d, e, _c| ({ let v1 = effect::get_handler(d, e).nil(); card::get_counter(d, v1, COUNTER_EVOLUTION as u16) * 400 }) as i64));
+    effect::set_condition(d, e2, Some(condition(|d, a| {
+        let e = a.e;
+        { let v1 = effect::get_handler(d, e).nil(); card::get_counter(d, v1, COUNTER_EVOLUTION as u16) >= 1 }
+    })));
+    effect::set_target(d, e2, Some(effect_card_fn(unittg)));
+    effect::set_value(d, e2, 1);
     card::register_effect(d, c, e2, false);
+    // 3+: It cannot be destroyed by your opponent's card effects
+    let e3 = effect::create_effect(d, c);
+    effect::set_type(d, e3, EFFECT_TYPE_FIELD);
+    effect::set_code(d, e3, EFFECT_INDESTRUCTABLE_EFFECT);
+    effect::set_range(d, e3, LOCATION_SZONE);
+    effect::set_target_range(d, e3, LOCATION_MZONE, 0);
+    effect::set_condition(d, e3, Some(condition(|d, a| {
+        let e = a.e;
+        { let v1 = effect::get_handler(d, e).nil(); card::get_counter(d, v1, COUNTER_EVOLUTION as u16) >= 3 }
+    })));
+    effect::set_target(d, e3, Some(effect_card_fn(unittg)));
+    effect::set_value_fn(d, e3, aux::indoval());
+    card::register_effect(d, c, e3, false);
+    // "Zerg Ultralisk" gains effects, based on the number of Evolution Counters: the last step is in its own script
 }
 fn ctfilter(d: &mut Duel, c: CardId, tp: u8) -> bool {
-    card::is_faceup(d, c) && card::is_code(d, c, &[CARD_ULTRALISK]) && card::is_controler(d, c, tp)
+    card::is_faceup(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_fusion_monster(d, c) && card::is_controler(d, c, tp)
 }
 fn ctop(d: &mut Duel, a: &EffArgs) {
     let tp = a.tp;
@@ -43,4 +62,7 @@ fn ctop(d: &mut Duel, a: &EffArgs) {
         let h = effect::get_handler(d, a.e).nil();
         card::add_counter(d, h, COUNTER_EVOLUTION as u16, 1, false);
     }
+}
+fn unittg(d: &mut Duel, _e: EffectId, c: CardId) -> bool {
+    card::is_code(d, c, &[CARD_ULTRALISK]) && !card::is_disabled(d, c)
 }

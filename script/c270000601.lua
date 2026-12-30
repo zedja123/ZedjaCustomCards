@@ -45,6 +45,20 @@ function s.initial_effect(c)
 	e4:SetTarget(s.dronetg)
 	e4:SetOperation(s.droneop)
 	c:RegisterEffect(e4)
+	--Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Spell you control, using monsters you control as material
+	local fusion_params={handler=c,fusfilter=s.fusfilter,matfilter=Fusion.OnFieldMat}
+	local e5=Effect.CreateEffect(c)
+	e5:SetDescription(aux.Stringid(id,5))
+	e5:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON)
+	e5:SetType(EFFECT_TYPE_QUICK_O)
+	e5:SetCode(EVENT_FREE_CHAIN)
+	e5:SetRange(LOCATION_MZONE)
+	e5:SetCountLimit(1,{id,3})
+	e5:SetHintTiming(0,TIMING_MAIN_END|TIMINGS_CHECK_MONSTER)
+	e5:SetCondition(function(e,tp) return Duel.IsMainPhase(1-tp) end)
+	e5:SetTarget(Fusion.SummonEffTG(fusion_params))
+	e5:SetOperation(Fusion.SummonEffOP(fusion_params))
+	c:RegisterEffect(e5)
 end
 s.listed_names={TOKEN_LARVA,CARD_DRONE}
 s.listed_series={SET_ZERG}
@@ -89,6 +103,12 @@ function s.droneop(e,tp,eg,ep,ev,re,r,rp)
 	if #g>0 then
 		Duel.SpecialSummon(g,0,tp,tp,false,false,POS_FACEUP)
 	end
+end
+function s.structfilter(c,fc)
+	return c:IsFaceup() and c:IsSetCard(SET_ZERG) and c:IsContinuousSpell() and fc:ListsCode(c:GetCode())
+end
+function s.fusfilter(c,tp)
+	return Duel.IsExistingMatchingCard(s.structfilter,tp,LOCATION_ONFIELD,0,1,nil,c)
 end
 function s.larvasum(e,c)
 	return not c:IsSetCard(SET_ZERG)
