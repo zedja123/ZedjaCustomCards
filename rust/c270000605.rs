@@ -4,18 +4,18 @@ use super::prelude::*;
 
 pub const ID: u32 = 270000605;
 const SET_ZERG: u32 = 0xe06;
+const COUNTER_EVOLUTION: u32 = 0xe06;
 const TOKEN_LARVA: u32 = 270000699;
 const CARD_ULTRALISK_CAVERN: u32 = 270000610;
-const CARD_NYDUS_NETWORK: u32 = 270000611;
 
-pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[ID, TOKEN_LARVA, CARD_ULTRALISK_CAVERN, CARD_NYDUS_NETWORK], listed_series: &[SET_ZERG], ..ScriptInfo::DEFAULT };
+pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[ID, TOKEN_LARVA, CARD_ULTRALISK_CAVERN], listed_series: &[SET_ZERG], ..ScriptInfo::DEFAULT };
 
 pub fn initial_effect(d: &mut Duel, c: CardId) {
     card::enable_revive_limit(d, c);
     card::set_spsummon_once(d, c, ID);
     // Fusion Materials: 3 "Larva Tokens"
     fusion::add_proc_code_rep(d, c, TOKEN_LARVA, 3, true, true);
-    // Must be either Fusion Summoned with "Zerg Nydus Network", or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Ultralisk Cavern"
+    // Must be either Fusion Summoned with the effect of a "Zerg" card, or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Ultralisk Cavern"
     fusion::add_contact_proc(
         d,
         c,
@@ -38,16 +38,29 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     })));
     effect::set_value(d, e1, LOCATION_DECKSHF as i64);
     card::register_effect(d, c, e1, false);
-    // Destroy cards your opponent controls, up to the number of "Zerg" Continuous Spells you control
+    // Return this card to the Extra Deck
     let e2 = effect::create_effect(d, c);
-    effect::set_description(d, e2, aux::stringid(ID, 0));
-    effect::set_category(d, e2, CATEGORY_DESTROY);
-    effect::set_type(d, e2, EFFECT_TYPE_SINGLE + EFFECT_TYPE_TRIGGER_O);
-    effect::set_property(d, e2, EFFECT_FLAG_DELAY, 0);
-    effect::set_code(d, e2, EVENT_SPSUMMON_SUCCESS);
-    effect::set_target(d, e2, Some(cost_target(target)));
-    effect::set_operation(d, e2, Some(operation(op)));
+    effect::set_description(d, e2, aux::stringid(ID, 1));
+    effect::set_category(d, e2, CATEGORY_TOEXTRA);
+    effect::set_type(d, e2, EFFECT_TYPE_QUICK_O);
+    effect::set_code(d, e2, EVENT_FREE_CHAIN);
+    effect::set_range(d, e2, LOCATION_MZONE);
+    effect::set_count_limit(d, e2, 1, ID, 0, 0);
+    effect::set_hint_timing(d, e2, 0, Some(TIMING_MAIN_END | TIMINGS_CHECK_MONSTER_E));
+    effect::set_cost(d, e2, Some(cost_target(burrowcost)));
+    effect::set_target(d, e2, Some(cost_target(burrowtg)));
+    effect::set_operation(d, e2, Some(operation(burrowop)));
     card::register_effect(d, c, e2, false);
+    // Destroy cards your opponent controls, up to the number of "Zerg" Continuous Spells you control
+    let e3 = effect::create_effect(d, c);
+    effect::set_description(d, e3, aux::stringid(ID, 0));
+    effect::set_category(d, e3, CATEGORY_DESTROY);
+    effect::set_type(d, e3, EFFECT_TYPE_SINGLE + EFFECT_TYPE_TRIGGER_O);
+    effect::set_property(d, e3, EFFECT_FLAG_DELAY, 0);
+    effect::set_code(d, e3, EVENT_SPSUMMON_SUCCESS);
+    effect::set_target(d, e3, Some(cost_target(target)));
+    effect::set_operation(d, e3, Some(operation(op)));
+    card::register_effect(d, c, e3, false);
 }
 fn contactfil(d: &mut Duel, tp: u8) -> CardSet {
     duel::get_release_group(d, tp, false, false, None)
@@ -62,10 +75,47 @@ fn splimit(d: &mut Duel, a: Args) -> bool {
     }
     let Some(se) = a.v(1).as_effect() else { return false };
     let h = effect::get_handler(d, se).nil();
-    card::is_code(d, h, &[CARD_NYDUS_NETWORK])
+    card::is_set_card(d, h, &[SET_ZERG as u16])
 }
 fn contactcon(d: &mut Duel, tp: u8) -> bool {
     duel::is_existing_matching_card(d, Some(&aux::faceup_filter(|d, c| card::is_code(d, c, &[CARD_ULTRALISK_CAVERN]))), tp, LOCATION_ONFIELD, 0, 1, NO_EX)
+}
+fn burrowfilter(d: &mut Duel, c: CardId, tp: u8) -> bool {
+    card::is_faceup(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_can_remove_counter(d, c, tp, COUNTER_EVOLUTION as u16, 2, REASON_COST)
+}
+fn burrowcost(d: &mut Duel, a: &EffArgs) -> bool {
+    let tp = a.tp;
+    if a.chk == Some(0) {
+        return duel::is_existing_matching_card(d, Some(&|d, c| burrowfilter(d, c, tp)), tp, LOCATION_ONFIELD, 0, 1, NO_EX);
+    }
+    duel::hint(d, HINT_SELECTMSG as u8, tp, HINTMSG_FACEUP as u64);
+    let g = duel::select_matching_card(d, tp, Some(&|d, c| burrowfilter(d, c, tp)), tp, LOCATION_ONFIELD, 0, 1, 1, false, NO_EX).nil();
+    duel::hint_selection(d, &g, true);
+    let v1 = group::get_first(d, &g).nil();
+    card::remove_counter(d, v1, tp, COUNTER_EVOLUTION as u16, 2, REASON_COST);
+    true
+}
+fn burrowtg(d: &mut Duel, a: &EffArgs) -> bool {
+    let e = a.e;
+    let tp = a.tp;
+    let c = effect::get_handler(d, e).nil();
+    if a.chk == Some(0) {
+        return card::is_able_to_extra(d, c);
+    }
+    duel::set_operation_info(d, 0, CATEGORY_TOEXTRA, Some(c.into()), 1, tp, 0);
+    true
+}
+fn burrowop(d: &mut Duel, a: &EffArgs) {
+    let e = a.e;
+    let c = effect::get_handler(d, e).nil();
+    if card::is_relate_to_effect(d, c, e) {
+        duel::send_to_deck(d, c, None, SEQ_DECKSHUFFLE as i32, REASON_EFFECT, None);
+    }
+}
+fn evolution(d: &mut Duel, tp: u8) -> i64 {
+    let g = duel::get_matching_group(d, Some(&aux::faceup_filter(|d, c| card::is_code(d, c, &[CARD_ULTRALISK_CAVERN]))), tp, LOCATION_ONFIELD, 0, NO_EX);
+    let g = group::filter(d, &g, &|d, c| !card::is_disabled(d, c), NO_EX);
+    group::get_max_group(d, &g, &|d, c| card::get_counter(d, c, COUNTER_EVOLUTION as u16) as i64).map_or(0, |(_, n)| n)
 }
 fn ctfilter(d: &mut Duel, c: CardId) -> bool {
     card::is_faceup(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_continuous_spell(d, c)
@@ -77,6 +127,9 @@ fn target(d: &mut Duel, a: &EffArgs) -> bool {
         return !g.is_empty() && duel::is_existing_matching_card(d, Some(&ctfilter), tp, LOCATION_ONFIELD, 0, 1, NO_EX);
     }
     duel::set_operation_info(d, 0, CATEGORY_DESTROY, Some(g.clone()), 1, 1 - tp, 0);
+    if evolution(d, tp) >= 5 {
+        duel::set_chain_limit(d, lua_fn(|_d, a| a.p(2) == a.p(1)));
+    }
     true
 }
 fn op(d: &mut Duel, a: &EffArgs) {

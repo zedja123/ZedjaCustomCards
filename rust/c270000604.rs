@@ -3,19 +3,19 @@
 use super::prelude::*;
 
 pub const ID: u32 = 270000604;
+const SET_ZERG: u32 = 0xe06;
 const COUNTER_EVOLUTION: u32 = 0xe06;
 const TOKEN_LARVA: u32 = 270000699;
 const CARD_SPIRE: u32 = 270000609;
-const CARD_NYDUS_NETWORK: u32 = 270000611;
 
-pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[ID, TOKEN_LARVA, CARD_SPIRE, CARD_NYDUS_NETWORK], ..ScriptInfo::DEFAULT };
+pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[ID, TOKEN_LARVA, CARD_SPIRE], listed_series: &[SET_ZERG], ..ScriptInfo::DEFAULT };
 
 pub fn initial_effect(d: &mut Duel, c: CardId) {
     card::enable_revive_limit(d, c);
     card::set_spsummon_once(d, c, ID);
     // Fusion Materials: 2 "Larva Tokens"
     fusion::add_proc_code_rep(d, c, TOKEN_LARVA, 2, true, true);
-    // Must be either Fusion Summoned with "Zerg Nydus Network", or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Spire"
+    // Must be either Fusion Summoned with the effect of a "Zerg" card, or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Spire"
     fusion::add_contact_proc(
         d,
         c,
@@ -38,16 +38,29 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     })));
     effect::set_value(d, e1, LOCATION_DECKSHF as i64);
     card::register_effect(d, c, e1, false);
-    // Return 1 card your opponent controls to the hand (or up to 2)
+    // Return this card to the Extra Deck
     let e2 = effect::create_effect(d, c);
-    effect::set_description(d, e2, aux::stringid(ID, 0));
-    effect::set_category(d, e2, CATEGORY_TOHAND);
-    effect::set_type(d, e2, EFFECT_TYPE_SINGLE + EFFECT_TYPE_TRIGGER_O);
-    effect::set_property(d, e2, EFFECT_FLAG_DELAY + EFFECT_FLAG_CARD_TARGET, 0);
-    effect::set_code(d, e2, EVENT_SPSUMMON_SUCCESS);
-    effect::set_target(d, e2, Some(cost_target(target)));
-    effect::set_operation(d, e2, Some(operation(op)));
+    effect::set_description(d, e2, aux::stringid(ID, 1));
+    effect::set_category(d, e2, CATEGORY_TOEXTRA);
+    effect::set_type(d, e2, EFFECT_TYPE_QUICK_O);
+    effect::set_code(d, e2, EVENT_FREE_CHAIN);
+    effect::set_range(d, e2, LOCATION_MZONE);
+    effect::set_count_limit(d, e2, 1, ID, 0, 0);
+    effect::set_hint_timing(d, e2, 0, Some(TIMING_MAIN_END | TIMINGS_CHECK_MONSTER_E));
+    effect::set_cost(d, e2, Some(cost_target(burrowcost)));
+    effect::set_target(d, e2, Some(cost_target(burrowtg)));
+    effect::set_operation(d, e2, Some(operation(burrowop)));
     card::register_effect(d, c, e2, false);
+    // Return 1 card your opponent controls to the hand
+    let e3 = effect::create_effect(d, c);
+    effect::set_description(d, e3, aux::stringid(ID, 0));
+    effect::set_category(d, e3, CATEGORY_TOHAND);
+    effect::set_type(d, e3, EFFECT_TYPE_SINGLE + EFFECT_TYPE_TRIGGER_O);
+    effect::set_property(d, e3, EFFECT_FLAG_DELAY + EFFECT_FLAG_CARD_TARGET, 0);
+    effect::set_code(d, e3, EVENT_SPSUMMON_SUCCESS);
+    effect::set_target(d, e3, Some(cost_target(target)));
+    effect::set_operation(d, e3, Some(operation(op)));
+    card::register_effect(d, c, e3, false);
 }
 fn contactfil(d: &mut Duel, tp: u8) -> CardSet {
     duel::get_release_group(d, tp, false, false, None)
@@ -62,32 +75,79 @@ fn splimit(d: &mut Duel, a: Args) -> bool {
     }
     let Some(se) = a.v(1).as_effect() else { return false };
     let h = effect::get_handler(d, se).nil();
-    card::is_code(d, h, &[CARD_NYDUS_NETWORK])
+    card::is_set_card(d, h, &[SET_ZERG as u16])
 }
 fn contactcon(d: &mut Duel, tp: u8) -> bool {
     duel::is_existing_matching_card(d, Some(&aux::faceup_filter(|d, c| card::is_code(d, c, &[CARD_SPIRE]))), tp, LOCATION_ONFIELD, 0, 1, NO_EX)
 }
-fn evolvedfilter(d: &mut Duel, c: CardId) -> bool {
-    card::is_faceup(d, c) && card::is_code(d, c, &[CARD_SPIRE]) && card::get_counter(d, c, COUNTER_EVOLUTION as u16) == 2
+fn burrowfilter(d: &mut Duel, c: CardId, tp: u8) -> bool {
+    card::is_faceup(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_can_remove_counter(d, c, tp, COUNTER_EVOLUTION as u16, 2, REASON_COST)
+}
+fn burrowcost(d: &mut Duel, a: &EffArgs) -> bool {
+    let tp = a.tp;
+    if a.chk == Some(0) {
+        return duel::is_existing_matching_card(d, Some(&|d, c| burrowfilter(d, c, tp)), tp, LOCATION_ONFIELD, 0, 1, NO_EX);
+    }
+    duel::hint(d, HINT_SELECTMSG as u8, tp, HINTMSG_FACEUP as u64);
+    let g = duel::select_matching_card(d, tp, Some(&|d, c| burrowfilter(d, c, tp)), tp, LOCATION_ONFIELD, 0, 1, 1, false, NO_EX).nil();
+    duel::hint_selection(d, &g, true);
+    let v1 = group::get_first(d, &g).nil();
+    card::remove_counter(d, v1, tp, COUNTER_EVOLUTION as u16, 2, REASON_COST);
+    true
+}
+fn burrowtg(d: &mut Duel, a: &EffArgs) -> bool {
+    let e = a.e;
+    let tp = a.tp;
+    let c = effect::get_handler(d, e).nil();
+    if a.chk == Some(0) {
+        return card::is_able_to_extra(d, c);
+    }
+    duel::set_operation_info(d, 0, CATEGORY_TOEXTRA, Some(c.into()), 1, tp, 0);
+    true
+}
+fn burrowop(d: &mut Duel, a: &EffArgs) {
+    let e = a.e;
+    let c = effect::get_handler(d, e).nil();
+    if card::is_relate_to_effect(d, c, e) {
+        duel::send_to_deck(d, c, None, SEQ_DECKSHUFFLE as i32, REASON_EFFECT, None);
+    }
+}
+fn evolution(d: &mut Duel, tp: u8) -> i64 {
+    let g = duel::get_matching_group(d, Some(&aux::faceup_filter(|d, c| card::is_code(d, c, &[CARD_SPIRE]))), tp, LOCATION_ONFIELD, 0, NO_EX);
+    let g = group::filter(d, &g, &|d, c| !card::is_disabled(d, c), NO_EX);
+    group::get_max_group(d, &g, &|d, c| card::get_counter(d, c, COUNTER_EVOLUTION as u16) as i64).map_or(0, |(_, n)| n)
+}
+fn filter(d: &mut Duel, c: CardId, evo: i64) -> bool {
+    if evo >= 5 { card::is_able_to_deck(d, c) } else { card::is_able_to_hand(d, c, None) }
 }
 fn target(d: &mut Duel, a: &EffArgs) -> bool {
+    let e = a.e;
     let tp = a.tp;
+    let evo = evolution(d, tp);
     if let Some(chkc) = a.chkc() {
-        return card::is_controler(d, chkc, 1 - tp) && card::is_location(d, chkc, LOCATION_ONFIELD) && card::is_able_to_hand(d, chkc, None);
+        return card::is_controler(d, chkc, 1 - tp) && card::is_location(d, chkc, LOCATION_ONFIELD) && filter(d, chkc, evo);
     }
     if a.chk == Some(0) {
-        return duel::is_existing_target(d, Some(&|d, c| card::is_able_to_hand(d, c, None)), tp, 0, LOCATION_ONFIELD, 1, NO_EX);
+        return duel::is_existing_target(d, Some(&|d, c| filter(d, c, evo)), tp, 0, LOCATION_ONFIELD, 1, NO_EX);
     }
-    let ct: u32 = if duel::is_existing_matching_card(d, Some(&evolvedfilter), tp, LOCATION_ONFIELD, 0, 1, NO_EX) { 2 } else { 1 };
-    duel::hint(d, HINT_SELECTMSG as u8, tp, HINTMSG_RTOHAND as u64);
-    let g = duel::select_target(d, tp, Some(&|d, c| card::is_able_to_hand(d, c, None)), tp, 0, LOCATION_ONFIELD, 1, ct as u16, false, NO_EX);
-    duel::set_operation_info(d, 0, CATEGORY_TOHAND, g.clone(), g.as_ref().nil().len() as u8, 1 - tp, 0);
+    duel::hint(d, HINT_SELECTMSG as u8, tp, if evo >= 5 { HINTMSG_TODECK } else { HINTMSG_RTOHAND } as u64);
+    let g = duel::select_target(d, tp, Some(&|d, c| filter(d, c, evo)), tp, 0, LOCATION_ONFIELD, 1, if evo >= 3 { 2 } else { 1 }, false, NO_EX);
+    let cat = if evo >= 5 { CATEGORY_TODECK } else { CATEGORY_TOHAND };
+    effect::set_category(d, e, cat as u64);
+    let n = g.as_ref().nil().len() as u8;
+    duel::set_operation_info(d, 0, cat, g, n, 1 - tp, 0);
     true
 }
 fn op(d: &mut Duel, a: &EffArgs) {
     let e = a.e;
+    let tp = a.tp;
     let g = duel::get_target_cards(d, e);
-    if !g.as_ref().nil().is_empty() {
+    if g.as_ref().nil().is_empty() {
+        return;
+    }
+    if evolution(d, tp) >= 5 {
+        duel::send_to_deck(d, g.clone().nil(), None, SEQ_DECKSHUFFLE as i32, REASON_EFFECT, None);
+    } else {
         duel::send_to_hand(d, g.clone().nil(), None, REASON_EFFECT, None);
     }
 }
