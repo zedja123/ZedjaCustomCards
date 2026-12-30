@@ -18,7 +18,7 @@ there. `docs/reference/port-cards/` in it explains how the scripts are written i
 1. `python3 tools/port_cards.py check` lists what to translate.
 2. Draft it: `CORE=<decklight>/third_party/ygopro-core-rust python3 tools/port_translate.py <empty folder> script/c<passcode>.lua`. The program names each
    part that it can't translate; write those by hand (`compile_error!` in the draft), and copy the file to `rust/`.
-   For a small change of a script, change the translation in the same way instead: 13 of them have parts written by hand.
+   For a small change of a script, change the translation in the same way instead: 24 of them have parts written by hand.
 3. `python3 tools/port_cards.py test <decklight> <passcodes> <passcodes of official partners>` plays random duels in both engines and compares each
    message. All must be identical, and each card has to be used. `--focus` and `--decks` help with effects that seldom happen.
 4. `python3 tools/port_cards.py mark <passcodes>`.
