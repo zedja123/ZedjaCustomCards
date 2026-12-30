@@ -137,41 +137,41 @@ be negated; the other effects of the units can.
 
 > If you control "Zerg Hatchery", you can activate this card from your hand. Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). "Zerg Zerglings" you control gains these effects, based on the number of Evolution Counters on this card.
 >
-> ● 1+: It can make a second attack during each Battle Phase.
+> ● 1+: This card can make a second attack during each Battle Phase.
 >
-> ● 3+: When you activate its effect, you can activate both of the listed effects, in sequence, instead of 1.
+> ● 3+: When you activate this card's effect, you can activate both of the listed effects, in sequence, instead of 1.
 >
-> ● 5+: Each of its listed effects can target up to 2 cards.
+> ● 5+: Each of this card's listed effects can target up to 2 cards.
 
 **Zerg Hydralisk Den** (continuous trap)
 
 > If you control "Zerg Hatchery", you can activate this card from your hand. Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). "Zerg Hydralisk" you control gains these effects, based on the number of Evolution Counters on this card.
 >
-> ● 1+: Each time its effect destroys a monster(s), inflict 500 damage to your opponent for each.
+> ● 1+: Each time this card's effect destroys a monster(s), inflict 500 damage to your opponent for each.
 >
-> ● 3+: Its effect can target up to 2 monsters.
+> ● 3+: This card's effect can target up to 2 monsters.
 >
-> ● 5+: Monsters destroyed by its effect are banished instead of being sent to the GY.
+> ● 5+: Monsters destroyed by this card's effect are banished instead of being sent to the GY.
 
 **Zerg Spire** (continuous trap)
 
 > If you control "Zerg Hatchery", you can activate this card from your hand. Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). "Zerg Mutalisk" you control gains these effects, based on the number of Evolution Counters on this card.
 >
-> ● 1+: It can attack directly.
+> ● 1+: This card can attack directly.
 >
-> ● 3+: Its effect can target up to 2 cards.
+> ● 3+: This card's effect can target up to 2 cards.
 >
-> ● 5+: Cards targeted by its effect are shuffled into the Deck instead of being returned to the hand.
+> ● 5+: Cards targeted by this card's effect are shuffled into the Deck instead of being returned to the hand.
 
 **Zerg Ultralisk Cavern** (continuous trap)
 
 > If you control "Zerg Hatchery", you can activate this card from your hand. Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). "Zerg Ultralisk" you control gains these effects, based on the number of Evolution Counters on this card.
 >
-> ● 1+: It cannot be destroyed by battle.
+> ● 1+: This card cannot be destroyed by battle.
 >
-> ● 3+: It cannot be destroyed by your opponent's card effects.
+> ● 3+: This card cannot be destroyed by your opponent's card effects.
 >
-> ● 5+: Your opponent cannot activate cards or effects in response to its effect's activation.
+> ● 5+: Your opponent cannot activate cards or effects in response to the activation of this card's effect.
 
 **Zerg Nydus Network** (quickplay spell)
 
@@ -237,6 +237,7 @@ certain Spell on the field for its Contact Fusion.
 | 2026-12-30 | Effects stay on Summon; "burrow" returns a unit for 2 counters from 1 "Zerg" card, no splitting | Miguel |
 | 2026-12-30 | The Larva of "Zerg Metamorphosis" is shielded too | Miguel |
 | 2026-12-30 | The 4 structures are Continuous Traps ("I want to keep the theme purple"), activatable from the hand with "Zerg Hatchery"; Hatchery, Nydus Network and Metamorphosis stay Spells | Miguel |
+| 2026-12-30 | The effects that a structure gives say "this card" for the unit, as official cards do ("The Weather Rainy Canvas", "Allure Palace") | Miguel |
 
 ## Open problems
 
