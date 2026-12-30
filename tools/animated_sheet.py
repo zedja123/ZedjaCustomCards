@@ -4,10 +4,11 @@
   animated_sheet.py <video> <passcode> [--start SECONDS] [--crossfade FRAMES]
 
 The client reads the sheet like this, so nothing else describes it:
-- frames of 192x192 pixels, left to right and then top to bottom, at most 8 per row and 8 rows;
-- 12 frames per second, all of the sheet, then from the start again.
+- frames of 128x128 pixels, left to right and then top to bottom, at most 16 per row and 16 rows;
+- 24 frames per second, all of the sheet, then from the start again.
 So the sheet must be full: the video is played a little slower or faster to fill the nearest full grid, and nothing
-of its loop is left out. Only a video longer than 64 frames (5.3 s) is cut.
+of its loop is left out. Only a video longer than 128 frames (5.3 s) is cut. A last frame that repeats the first one, as in a
+video made to loop, is left out.
 A frame covers the art window of the card. The video is cropped to a square at its centre.
 Needs ffmpeg and Pillow. --crossfade blends the last frames into the first ones, for a video that doesn't loop.
 """
@@ -18,18 +19,23 @@ import tempfile
 from fractions import Fraction
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 
 ROOT = Path(__file__).resolve().parent.parent
-SIZE = 192
-FPS = 12
-SIDE = 8  # frames in a row or a column: 1536 pixels, which every phone takes
+SIZE = 128
+FPS = 24
+SIDE = 16  # frames in a row or a column: 2048 pixels, which every phone takes
+LONGEST = 128  # frames: a longer loop costs more memory than a card is worth
 
 
 def grid(frames):
     """Columns and rows of the full grid closest to that many frames, the squarest of them."""
     return min(((c, r) for c in range(1, SIDE + 1) for r in range(1, c + 1)),
                key=lambda g: (abs(g[0] * g[1] - frames), -g[0] * g[1], g[0] - g[1]))
+
+
+def difference(a, b):
+    return sum(ImageStat.Stat(ImageChops.difference(a, b)).mean)
 
 
 def main():
@@ -49,7 +55,9 @@ def main():
     rate = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=avg_frame_rate",
                            "-of", "csv=p=0", args.video], check=True, capture_output=True, text=True).stdout
     rate = float(Fraction(rate.strip().strip(",")))
-    source = source[:round(SIDE * SIDE * rate / FPS)]  # longer than a sheet can be
+    source = source[:round(LONGEST * rate / FPS)]
+    if len(source) > 2 and difference(source[-1], source[0]) <= 2 * difference(source[1], source[0]):
+        source = source[:-1]
     fade = round(args.crossfade * rate / FPS)
     if args.crossfade < 0 or len(source) < 2 * fade + 2:
         sys.exit(f"Only {len(source)} frames: too short for this.")
