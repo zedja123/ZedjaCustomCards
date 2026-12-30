@@ -197,9 +197,8 @@ certain Spell on the field for its Contact Fusion.
 | 2026-12-29 | Drone also finds Nydus Network; Nydus Network returns a unit as cost | Miguel |
 | 2026-12-29 | Larvae shielded from other decks, and the Extra Deck limit kept | Miguel |
 | 2026-12-29 | Material line repeats the name, as "Cyber Twin Dragon" does | Miguel |
-| 2026-12-29 | Pictures in the style of the Hydralisk sample; Miguel makes them with Midjourney | Miguel |
+| 2026-12-29 | Pictures made with Midjourney, dark and realistic instead of anime-like; cards drawn with ygocarder | Miguel |
 
 ## Open problems
 
-- No card pictures yet.
 - Names: Miguel writes Drone, Hatchery and Larva, so StarCraft's names are assumed; not confirmed.
