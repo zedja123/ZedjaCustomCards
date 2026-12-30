@@ -24,7 +24,7 @@ function s.thfilter(c)
 	return c:IsCode(CARD_DRONE,CARD_QUEEN) and c:IsAbleToHand()
 end
 function s.structfilter(c)
-	return c:IsFaceup() and c:IsSetCard(SET_ZERG) and c:IsContinuousSpell()
+	return c:IsFaceup() and c:IsSetCard(SET_ZERG) and c:IsContinuousTrap()
 end
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.thfilter,tp,LOCATION_DECK,0,1,nil) end

@@ -24,7 +24,7 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     let e2 = effect::clone(d, e1);
     effect::set_code(d, e2, EVENT_SPSUMMON_SUCCESS);
     card::register_effect(d, c, e2, false);
-    // Place 1 "Zerg" Continuous Spell from your Deck face-up in your Spell & Trap Zone
+    // Place 1 "Zerg" Continuous Trap from your Deck face-up in your Spell & Trap Zone
     let e3 = effect::create_effect(d, c);
     effect::set_description(d, e3, aux::stringid(ID, 1));
     effect::set_type(d, e3, EFFECT_TYPE_IGNITION);
@@ -56,7 +56,7 @@ fn thop(d: &mut Duel, a: &EffArgs) {
     }
 }
 fn plfilter(d: &mut Duel, c: CardId, tp: u8) -> bool {
-    card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_continuous_spell(d, c) && !card::is_forbidden(d, c) && card::check_unique_on_field(d, c, tp, None, None)
+    card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_continuous_trap(d, c) && !card::is_forbidden(d, c) && card::check_unique_on_field(d, c, tp, None, None)
 }
 fn pltg(d: &mut Duel, a: &EffArgs) -> bool {
     let tp = a.tp;
