@@ -61,7 +61,7 @@
   ],
   "desc": "1 \"Larva Token\"\nMust be either Fusion Summoned with the effect of a \"Zerg\" card, or Special Summoned (from your Extra Deck) by Tributing the above card while you control \"Zerg Spawning Pool\". You can only Special Summon \"Zerg Zerglings\" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. (Quick Effect): You can remove 2 Evolution Counters from 1 \"Zerg\" card you control; return this card to the Extra Deck. You can only use this effect of \"Zerg Zerglings\" once per turn. If this card is Special Summoned: You can activate 1 of these effects;\n● Target 1 Spell/Trap your opponent controls; destroy it.\n● Target 1 card in your opponent's GY; banish it.",
   "race": "insect",
-  "attribute": "earth",
+  "attribute": "dark",
   "level": 2,
   "atk": 1200,
   "def": 400,
@@ -87,7 +87,7 @@
   ],
   "desc": "\"Larva Token\" + \"Larva Token\"\nMust be either Fusion Summoned with the effect of a \"Zerg\" card, or Special Summoned (from your Extra Deck) by Tributing the above cards while you control \"Zerg Hydralisk Den\". You can only Special Summon \"Zerg Hydralisk(s)\" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. (Quick Effect): You can remove 2 Evolution Counters from 1 \"Zerg\" card you control; return this card to the Extra Deck. You can only use this effect of \"Zerg Hydralisk\" once per turn. If this card is Special Summoned: You can target 1 monster your opponent controls; destroy it.",
   "race": "insect",
-  "attribute": "earth",
+  "attribute": "dark",
   "level": 5,
   "atk": 2000,
   "def": 1000,
@@ -110,7 +110,7 @@
   ],
   "desc": "\"Larva Token\" + \"Larva Token\"\nMust be either Fusion Summoned with the effect of a \"Zerg\" card, or Special Summoned (from your Extra Deck) by Tributing the above cards while you control \"Zerg Spire\". You can only Special Summon \"Zerg Mutalisk(s)\" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. (Quick Effect): You can remove 2 Evolution Counters from 1 \"Zerg\" card you control; return this card to the Extra Deck. You can only use this effect of \"Zerg Mutalisk\" once per turn. If this card is Special Summoned: You can target 1 card your opponent controls; return it to the hand.",
   "race": "insect",
-  "attribute": "wind",
+  "attribute": "dark",
   "level": 5,
   "atk": 1800,
   "def": 1200,
@@ -133,7 +133,7 @@
   ],
   "desc": "\"Larva Token\" + \"Larva Token\" + \"Larva Token\"\nMust be either Fusion Summoned with the effect of a \"Zerg\" card, or Special Summoned (from your Extra Deck) by Tributing the above cards while you control \"Zerg Ultralisk Cavern\". You can only Special Summon \"Zerg Ultralisk(s)\" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. (Quick Effect): You can remove 2 Evolution Counters from 1 \"Zerg\" card you control; return this card to the Extra Deck. You can only use this effect of \"Zerg Ultralisk\" once per turn. If this card is Special Summoned: You can destroy cards your opponent controls, up to the number of \"Zerg\" Continuous Traps you control.",
   "race": "insect",
-  "attribute": "earth",
+  "attribute": "dark",
   "level": 10,
   "atk": 3500,
   "def": 3000,
@@ -230,10 +230,12 @@
   "setcodes": [
    "0xe06"
   ],
-  "desc": "During the Main Phase: Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a \"Zerg\" Continuous Trap you control, using monsters you control as material. During your Main Phase, except the turn this card was sent to the GY: You can return 1 \"Zerg\" Fusion Monster you control to the Extra Deck; Set this card from your GY, but banish it when it leaves the field. You can only use each effect of \"Zerg Nydus Network\" once per turn.",
+  "desc": "During the Main Phase: Activate 1 of these effects;\n● Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a \"Zerg\" Continuous Trap you control, using monsters you control as material.\n● Immediately after this effect resolves, Link Summon 1 \"Zerg\" Link Monster using monsters you control as material.\nDuring your Main Phase, except the turn this card was sent to the GY: You can return 1 \"Zerg\" Fusion or Link Monster you control to the Extra Deck; Set this card from your GY, but banish it when it leaves the field. You can only use each effect of \"Zerg Nydus Network\" once per turn.",
   "strings": [
+   "Activate 1 of the listed effects",
+   "Set this card from your GY",
    "Fusion Summon 1 Fusion Monster that mentions a \"Zerg\" Continuous Trap you control",
-   "Set this card from your GY"
+   "Link Summon 1 \"Zerg\" Link Monster"
   ]
  },
  {
@@ -252,6 +254,31 @@
    "Special Summon 1 \"Larva Token\"?",
    "Can be Fusion, Synchro, or Link Material only for a \"Zerg\" monster",
    "You cannot Special Summon from the Extra Deck for the rest of this turn, except \"Zerg\" monsters"
+  ]
+ },
+ {
+  "id": 270000613,
+  "name": "Zerg Overlord",
+  "ot": "custom",
+  "type": [
+   "monster",
+   "effect",
+   "link"
+  ],
+  "setcodes": [
+   "0xe06"
+  ],
+  "desc": "2 EARTH Insect monsters, including a \"Zerg\" monster\nYou can only Special Summon \"Zerg Overlord(s)\" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. Your opponent cannot target \"Zerg\" Spells/Traps you control with card effects. Your opponent cannot target \"Zerg\" monsters this card points to with card effects. If this card is Link Summoned: You can place 1 \"Zerg Hatchery\" or 1 \"Zerg\" Continuous Trap from your GY face-up on your field. You can only use this effect of \"Zerg Overlord\" once per turn.",
+  "race": "insect",
+  "attribute": "dark",
+  "link": 2,
+  "link_markers": [
+   "BL",
+   "BR"
+  ],
+  "atk": 800,
+  "strings": [
+   "Place 1 \"Zerg Hatchery\" or 1 \"Zerg\" Continuous Trap from your GY face-up on your field"
   ]
  },
  {

@@ -57,7 +57,7 @@ nibble.
 | 4 | "Lavoisier" / "Lavoisier Arsenal" | 270000301-270000315 | `0xe03` / `0x1e03` | `Lavoisier.cdb` |
 | 5 | "Build Rider" / "Build Driver" | 270000401-270000415 | `0x1e04` / `0x2e04` | `BuildRider.cdb` |
 | 6 | "Milacresy" | 270000501-270000513 | `0xe05` | `Milacresy.cdb` |
-| 7 | "Zerg" | 270000600-270000612, Token 270000699 | `0xe06` | `Zerg.cdb` |
+| 7 | "Zerg" | 270000600-270000613, Token 270000699 | `0xe06` | `Zerg.cdb` |
 
 A new card goes into the database of its archetype; a new archetype gets its own database,
 named after the archetype.

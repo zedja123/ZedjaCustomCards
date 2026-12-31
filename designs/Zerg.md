@@ -105,7 +105,7 @@ be negated; the other effects of the units can.
 
 > If you control a "Zerg" card: You can Special Summon this card from your hand. If this card is Normal or Special Summoned: You can Special Summon 1 "Larva Token" (Insect/EARTH/Level 1/ATK 0/DEF 0), also you cannot Special Summon from the Extra Deck for the rest of this turn, except "Zerg" monsters. During the Main Phase (Quick Effect): You can Tribute 1 "Larva Token"; Special Summon 1 "Zerg Drone" from your Deck. During your opponent's Main Phase (Quick Effect): You can Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Trap you control, using monsters you control as material. "Larva Tokens" cannot be Tributed for a Tribute Summon, or used as material for a Fusion, Synchro, or Link Summon, except for a "Zerg" monster. You can only use each effect of "Zerg Queen" once per turn.
 
-**Zerg Zerglings** (Level 2, EARTH Insect, ATK 1200/DEF 400)
+**Zerg Zerglings** (Level 2, DARK Insect, ATK 1200/DEF 400)
 
 > 1 "Larva Token"
 > Must be either Fusion Summoned with the effect of a "Zerg" card, or Special Summoned (from your Extra Deck) by Tributing the above card while you control "Zerg Spawning Pool". You can only Special Summon "Zerg Zerglings" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. (Quick Effect): You can remove 2 Evolution Counters from 1 "Zerg" card you control; return this card to the Extra Deck. You can only use this effect of "Zerg Zerglings" once per turn. If this card is Special Summoned: You can activate 1 of these effects;
@@ -114,17 +114,17 @@ be negated; the other effects of the units can.
 >
 > ● Target 1 card in your opponent's GY; banish it.
 
-**Zerg Hydralisk** (Level 5, EARTH Insect, ATK 2000/DEF 1000)
+**Zerg Hydralisk** (Level 5, DARK Insect, ATK 2000/DEF 1000)
 
 > "Larva Token" + "Larva Token"
 > Must be either Fusion Summoned with the effect of a "Zerg" card, or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Hydralisk Den". You can only Special Summon "Zerg Hydralisk(s)" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. (Quick Effect): You can remove 2 Evolution Counters from 1 "Zerg" card you control; return this card to the Extra Deck. You can only use this effect of "Zerg Hydralisk" once per turn. If this card is Special Summoned: You can target 1 monster your opponent controls; destroy it.
 
-**Zerg Mutalisk** (Level 5, WIND Insect, ATK 1800/DEF 1200)
+**Zerg Mutalisk** (Level 5, DARK Insect, ATK 1800/DEF 1200)
 
 > "Larva Token" + "Larva Token"
 > Must be either Fusion Summoned with the effect of a "Zerg" card, or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Spire". You can only Special Summon "Zerg Mutalisk(s)" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. (Quick Effect): You can remove 2 Evolution Counters from 1 "Zerg" card you control; return this card to the Extra Deck. You can only use this effect of "Zerg Mutalisk" once per turn. If this card is Special Summoned: You can target 1 card your opponent controls; return it to the hand.
 
-**Zerg Ultralisk** (Level 10, EARTH Insect, ATK 3500/DEF 3000)
+**Zerg Ultralisk** (Level 10, DARK Insect, ATK 3500/DEF 3000)
 
 > "Larva Token" + "Larva Token" + "Larva Token"
 > Must be either Fusion Summoned with the effect of a "Zerg" card, or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Ultralisk Cavern". You can only Special Summon "Zerg Ultralisk(s)" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. (Quick Effect): You can remove 2 Evolution Counters from 1 "Zerg" card you control; return this card to the Extra Deck. You can only use this effect of "Zerg Ultralisk" once per turn. If this card is Special Summoned: You can destroy cards your opponent controls, up to the number of "Zerg" Continuous Traps you control.
@@ -175,7 +175,19 @@ be negated; the other effects of the units can.
 
 **Zerg Nydus Network** (quickplay spell)
 
-> During the Main Phase: Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Trap you control, using monsters you control as material. During your Main Phase, except the turn this card was sent to the GY: You can return 1 "Zerg" Fusion Monster you control to the Extra Deck; Set this card from your GY, but banish it when it leaves the field. You can only use each effect of "Zerg Nydus Network" once per turn.
+> During the Main Phase: Activate 1 of these effects;
+>
+> ● Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Trap you control, using monsters you control as material.
+>
+> ● Immediately after this effect resolves, Link Summon 1 "Zerg" Link Monster using monsters you control as material.
+>
+> During your Main Phase, except the turn this card was sent to the GY: You can return 1 "Zerg" Fusion or Link Monster you control to the Extra Deck; Set this card from your GY, but banish it when it leaves the field. You can only use each effect of "Zerg Nydus Network" once per turn.
+
+**Zerg Overlord** (Link-2, DARK Insect, ATK 800, arrows bottom left and bottom right)
+
+> 2 EARTH Insect monsters, including a "Zerg" monster
+>
+> You can only Special Summon "Zerg Overlord(s)" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. Your opponent cannot target "Zerg" Spells/Traps you control with card effects. Your opponent cannot target "Zerg" monsters this card points to with card effects. If this card is Link Summoned: You can place 1 "Zerg Hatchery" or 1 "Zerg" Continuous Trap from your GY face-up on your field. You can only use this effect of "Zerg Overlord" once per turn.
 
 **Zerg Metamorphosis** (spell)
 
@@ -240,11 +252,9 @@ certain Spell on the field for its Contact Fusion.
 | 2026-12-30 | The effects that a structure gives say "this card" for the unit, as official cards do ("The Weather Rainy Canvas", "Allure Palace") | Miguel |
 | 2026-12-30 | You can only control 1 of each structure | Miguel |
 | 2026-12-30 | A Link-2 is added: "Zerg Overlord" (support), from 2 EARTH Insect monsters, including a "Zerg" monster; it returns to the Extra Deck like the units. Not chosen: Kerrigan (a third play in the opponent's turn), Infestor (takes control) | Miguel |
+| 2026-12-31 | Texts of "Zerg Overlord" and the Link Summon of "Zerg Nydus Network" approved | Miguel |
+| 2026-12-31 | All Extra Deck monsters are DARK, so that Overlord needs Main Deck monsters or Larvae | Miguel |
 
 ## Open problems
-
-- Drafts waiting for Miguel (2026-12-31), not scripted:
-  - **Zerg Overlord** (Link-2, WIND Insect, ATK 800, arrows bottom left and bottom right): 2 EARTH Insect monsters, including a "Zerg" monster / You can only Special Summon "Zerg Overlord(s)" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. Your opponent cannot target "Zerg" Spells/Traps you control with card effects. Your opponent cannot target "Zerg" monsters this card points to with card effects. If this card is Link Summoned: You can place 1 "Zerg Hatchery" or 1 "Zerg" Continuous Trap from your GY face-up on your field. You can only use this effect of "Zerg Overlord" once per turn.
-  - **Zerg Nydus Network**: During the Main Phase: Activate 1 of these effects; / ● Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Trap you control, using monsters you control as material. / ● Immediately after this effect resolves, Link Summon 1 "Zerg" Link Monster using monsters you control as material. / During your Main Phase, except the turn this card was sent to the GY: You can return 1 "Zerg" Fusion or Link Monster you control to the Extra Deck; Set this card from your GY, but banish it when it leaves the field. You can only use each effect of "Zerg Nydus Network" once per turn.
 
 - Names: Miguel writes Drone, Hatchery and Larva, so StarCraft's names are assumed; not confirmed.
