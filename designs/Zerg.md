@@ -135,7 +135,7 @@ be negated; the other effects of the units can.
 
 **Zerg Spawning Pool** (continuous trap)
 
-> If you control "Zerg Hatchery", you can activate this card from your hand. Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). "Zerg Zerglings" you control gains these effects, based on the number of Evolution Counters on this card.
+> You can only control 1 "Zerg Spawning Pool". If you control "Zerg Hatchery", you can activate this card from your hand. Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). "Zerg Zerglings" you control gains these effects, based on the number of Evolution Counters on this card.
 >
 > ● 1+: This card can make a second attack during each Battle Phase.
 >
@@ -145,7 +145,7 @@ be negated; the other effects of the units can.
 
 **Zerg Hydralisk Den** (continuous trap)
 
-> If you control "Zerg Hatchery", you can activate this card from your hand. Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). "Zerg Hydralisk" you control gains these effects, based on the number of Evolution Counters on this card.
+> You can only control 1 "Zerg Hydralisk Den". If you control "Zerg Hatchery", you can activate this card from your hand. Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). "Zerg Hydralisk" you control gains these effects, based on the number of Evolution Counters on this card.
 >
 > ● 1+: Each time this card's effect destroys a monster(s), inflict 500 damage to your opponent for each.
 >
@@ -155,7 +155,7 @@ be negated; the other effects of the units can.
 
 **Zerg Spire** (continuous trap)
 
-> If you control "Zerg Hatchery", you can activate this card from your hand. Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). "Zerg Mutalisk" you control gains these effects, based on the number of Evolution Counters on this card.
+> You can only control 1 "Zerg Spire". If you control "Zerg Hatchery", you can activate this card from your hand. Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). "Zerg Mutalisk" you control gains these effects, based on the number of Evolution Counters on this card.
 >
 > ● 1+: This card can attack directly.
 >
@@ -165,7 +165,7 @@ be negated; the other effects of the units can.
 
 **Zerg Ultralisk Cavern** (continuous trap)
 
-> If you control "Zerg Hatchery", you can activate this card from your hand. Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). "Zerg Ultralisk" you control gains these effects, based on the number of Evolution Counters on this card.
+> You can only control 1 "Zerg Ultralisk Cavern". If you control "Zerg Hatchery", you can activate this card from your hand. Each time a "Zerg" Fusion Monster(s) is Special Summoned to your field, place 1 Evolution Counter on this card (max. 5). "Zerg Ultralisk" you control gains these effects, based on the number of Evolution Counters on this card.
 >
 > ● 1+: This card cannot be destroyed by battle.
 >
@@ -238,7 +238,13 @@ certain Spell on the field for its Contact Fusion.
 | 2026-12-30 | The Larva of "Zerg Metamorphosis" is shielded too | Miguel |
 | 2026-12-30 | The 4 structures are Continuous Traps ("I want to keep the theme purple"), activatable from the hand with "Zerg Hatchery"; Hatchery, Nydus Network and Metamorphosis stay Spells | Miguel |
 | 2026-12-30 | The effects that a structure gives say "this card" for the unit, as official cards do ("The Weather Rainy Canvas", "Allure Palace") | Miguel |
+| 2026-12-30 | You can only control 1 of each structure | Miguel |
+| 2026-12-30 | A Link-2 is added: "Zerg Overlord" (support), from 2 EARTH Insect monsters, including a "Zerg" monster; it returns to the Extra Deck like the units. Not chosen: Kerrigan (a third play in the opponent's turn), Infestor (takes control) | Miguel |
 
 ## Open problems
+
+- Drafts waiting for Miguel (2026-12-31), not scripted:
+  - **Zerg Overlord** (Link-2, WIND Insect, ATK 800, arrows bottom left and bottom right): 2 EARTH Insect monsters, including a "Zerg" monster / You can only Special Summon "Zerg Overlord(s)" once per turn. If this face-up card would leave the field, return it to the Extra Deck instead. Your opponent cannot target "Zerg" Spells/Traps you control with card effects. Your opponent cannot target "Zerg" monsters this card points to with card effects. If this card is Link Summoned: You can place 1 "Zerg Hatchery" or 1 "Zerg" Continuous Trap from your GY face-up on your field. You can only use this effect of "Zerg Overlord" once per turn.
+  - **Zerg Nydus Network**: During the Main Phase: Activate 1 of these effects; / ● Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Trap you control, using monsters you control as material. / ● Immediately after this effect resolves, Link Summon 1 "Zerg" Link Monster using monsters you control as material. / During your Main Phase, except the turn this card was sent to the GY: You can return 1 "Zerg" Fusion or Link Monster you control to the Extra Deck; Set this card from your GY, but banish it when it leaves the field. You can only use each effect of "Zerg Nydus Network" once per turn.
 
 - Names: Miguel writes Drone, Hatchery and Larva, so StarCraft's names are assumed; not confirmed.
