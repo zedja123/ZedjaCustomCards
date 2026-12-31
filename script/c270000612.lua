@@ -38,13 +38,15 @@ function s.activate(e,tp,eg,ep,ev,re,r,rp)
 	if #g>0 and Duel.SendtoHand(g,nil,REASON_EFFECT)>0 and g:GetFirst():IsLocation(LOCATION_HAND) then
 		Duel.ConfirmCards(1-tp,g)
 		Duel.ShuffleHand(tp)
-		if Duel.IsExistingMatchingCard(s.structfilter,tp,LOCATION_ONFIELD,0,1,nil)
-			and s.maxlarva(tp)>0 and s.canlarva(tp) and Duel.SelectYesNo(tp,aux.Stringid(id,1)) then
-			Duel.BreakEffect()
-			s.spawn(e,tp,1)
+		if Duel.IsExistingMatchingCard(s.structfilter,tp,LOCATION_ONFIELD,0,1,nil) then
+			if s.maxlarva(tp)>0 and s.canlarva(tp) and Duel.SelectYesNo(tp,aux.Stringid(id,1)) then
+				Duel.BreakEffect()
+				s.spawn(e,tp,1)
+			end
+			--Apply the Extra Deck restriction only when the Continuous Trap condition is met.
+			s.lock(e,tp)
 		end
 	end
-	s.lock(e,tp)
 end
 function s.larvasum(e,c)
 	return not c:IsSetCard(SET_ZERG)

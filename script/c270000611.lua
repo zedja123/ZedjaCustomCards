@@ -39,7 +39,7 @@ function s.fusionparams(c)
 	return {handler=c,fusfilter=s.fusfilter,matfilter=Fusion.OnFieldMat}
 end
 function s.linkfilter(c,mg)
-	return c:IsSetCard(SET_ZERG) and c:IsLinkSummonable(nil,mg)
+	return c:IsSetCard(SET_ZERG) and c:IsLinkSummonable(mg)
 end
 function s.linkmat(tp)
 	return Duel.GetMatchingGroup(Card.IsFaceup,tp,LOCATION_MZONE,0,nil)
@@ -71,7 +71,7 @@ function s.operation(e,tp,eg,ep,ev,re,r,rp)
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
 		local sc=Duel.SelectMatchingCard(tp,s.linkfilter,tp,LOCATION_EXTRA,0,1,1,nil,mg):GetFirst()
 		if sc then
-			Duel.LinkSummon(tp,sc,nil,mg)
+			Duel.LinkSummon(tp,sc,mg)
 		end
 	end
 end

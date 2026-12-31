@@ -10,7 +10,7 @@ function s.initial_effect(c)
 	c:EnableReviveLimit()
 	c:SetSPSummonOnce(id)
 	--Fusion Materials: 2 "Larva Tokens"
-	Fusion.AddProcCodeRep(c,TOKEN_LARVA,2,true,true)
+	Fusion.AddProcCodeRep(c,TOKEN_LARVA,2,false,false)
 	--Must be either Fusion Summoned with the effect of a "Zerg" card, or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Spire"
 	Fusion.AddContactProc(c,s.contactfil,s.contactop,s.splimit,s.contactcon)
 	--If this face-up card would leave the field, return it to the Extra Deck instead
@@ -54,7 +54,11 @@ function s.contactop(g)
 	Duel.Release(g,REASON_COST|REASON_MATERIAL)
 end
 function s.splimit(e,se,sp,st)
-	return (st&SUMMON_TYPE_FUSION)==SUMMON_TYPE_FUSION and se and se:GetHandler():IsSetCard(SET_ZERG)
+	if not se then return false end
+	local hc=se:GetHandler()
+	--Allow this card's own Contact Fusion procedure, or a Fusion Summon by a Zerg card effect.
+	return (se:GetCode()==EFFECT_SPSUMMON_PROC and hc==e:GetHandler())
+		or ((st&SUMMON_TYPE_FUSION)==SUMMON_TYPE_FUSION and hc and hc:IsSetCard(SET_ZERG))
 end
 function s.contactcon(tp)
 	return Duel.IsExistingMatchingCard(aux.FaceupFilter(Card.IsCode,CARD_SPIRE),tp,LOCATION_ONFIELD,0,1,nil)
