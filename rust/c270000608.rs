@@ -13,6 +13,8 @@ pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[CARD_HATCHERY, CARD_HY
 pub fn initial_effect(d: &mut Duel, c: CardId) {
     card::enable_counter_permit(d, c, COUNTER_EVOLUTION as u16, None, None);
     card::set_counter_limit(d, c, COUNTER_EVOLUTION as u16, 5);
+    // You can only control 1 "Zerg Hydralisk Den"
+    card::set_unique_on_field(d, c, 1, 0, card::UniqueCode::Code(ID), None);
     // Activate
     let e0 = effect::create_effect(d, c);
     effect::set_type(d, e0, EFFECT_TYPE_ACTIVATE);

@@ -13,6 +13,8 @@ pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[CARD_HATCHERY, CARD_ZE
 pub fn initial_effect(d: &mut Duel, c: CardId) {
     card::enable_counter_permit(d, c, COUNTER_EVOLUTION as u16, None, None);
     card::set_counter_limit(d, c, COUNTER_EVOLUTION as u16, 5);
+    // You can only control 1 "Zerg Spawning Pool"
+    card::set_unique_on_field(d, c, 1, 0, card::UniqueCode::Code(ID), None);
     // Activate
     let e0 = effect::create_effect(d, c);
     effect::set_type(d, e0, EFFECT_TYPE_ACTIVATE);
@@ -32,7 +34,7 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     effect::set_range(d, e1, LOCATION_SZONE);
     effect::set_operation(d, e1, Some(operation(ctop)));
     card::register_effect(d, c, e1, false);
-    // 1+: It can make a second attack during each Battle Phase
+    // 1+: This card can make a second attack during each Battle Phase
     let e2 = effect::create_effect(d, c);
     effect::set_type(d, e2, EFFECT_TYPE_FIELD);
     effect::set_code(d, e2, EFFECT_EXTRA_ATTACK);
