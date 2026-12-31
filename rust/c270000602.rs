@@ -11,15 +11,13 @@ const CARD_SPAWNING_POOL: u32 = 270000607;
 /// `desgroup` and `rmgroup` of `e:GetChainData()`
 const DESGROUP: u8 = chain::field::CARD;
 const RMGROUP: u8 = chain::field::CARD + 1;
-
 pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[ID, TOKEN_LARVA, CARD_SPAWNING_POOL], listed_series: &[SET_ZERG], ..ScriptInfo::DEFAULT };
-
 pub fn initial_effect(d: &mut Duel, c: CardId) {
     card::enable_revive_limit(d, c);
     card::set_spsummon_once(d, c, ID);
     // Fusion Materials: 1 "Larva Token"
-    fusion::add_proc_code_rep(d, c, TOKEN_LARVA, 1, true, true);
-    // Must be either Fusion Summoned with the effect of a "Zerg" card, or Special Summoned (from your Extra Deck) by Tributing the above card while you control "Zerg Spawning Pool"
+    fusion::add_proc_code_rep(d, c, TOKEN_LARVA, 1, false, false);
+    // Must be either Fusion Summoned with the effect of a "Zerg" card, or Specially Summoned (from your Extra Deck) by Tributing the above card while you control "Zerg Spawning Pool"
     fusion::add_contact_proc(
         d,
         c,
@@ -73,13 +71,13 @@ fn contactop(d: &mut Duel, g: &CardSet) {
     duel::release(d, g, REASON_COST | REASON_MATERIAL, None);
 }
 fn splimit(d: &mut Duel, a: Args) -> bool {
-    let st = a.int(3) as u32;
-    if (st & SUMMON_TYPE_FUSION) != SUMMON_TYPE_FUSION {
-        return false;
-    }
     let Some(se) = a.v(1).as_effect() else { return false };
     let h = effect::get_handler(d, se).nil();
-    card::is_set_card(d, h, &[SET_ZERG as u16])
+    let Some(e) = a.v(0).as_effect() else { return false };
+    let c = effect::get_handler(d, e).nil();
+    (effect::get_code(d, se) == EFFECT_SPSUMMON_PROC && h == c)
+        || ((a.int(3) as u32 & SUMMON_TYPE_FUSION) == SUMMON_TYPE_FUSION
+            && card::is_set_card(d, h, &[SET_ZERG as u16]))
 }
 fn contactcon(d: &mut Duel, tp: u8) -> bool {
     duel::is_existing_matching_card(d, Some(&aux::faceup_filter(|d, c| card::is_code(d, c, &[CARD_SPAWNING_POOL]))), tp, LOCATION_ONFIELD, 0, 1, NO_EX)

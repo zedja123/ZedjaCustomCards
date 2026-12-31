@@ -9,7 +9,6 @@ const CARD_DRONE: u32 = 270000600;
 const CARD_QUEEN: u32 = 270000601;
 
 pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[CARD_DRONE, CARD_QUEEN, TOKEN_LARVA], listed_series: &[SET_ZERG], ..ScriptInfo::DEFAULT };
-
 pub fn initial_effect(d: &mut Duel, c: CardId) {
     // Add 1 "Zerg Drone" or 1 "Zerg Queen" from your Deck to your hand
     let e1 = effect::create_effect(d, c);
@@ -46,12 +45,14 @@ fn activate(d: &mut Duel, a: &EffArgs) {
     if !g.is_empty() && duel::send_to_hand(d, &g, None, REASON_EFFECT, None) > 0 && { let v1 = group::get_first(d, &g).nil(); card::is_location(d, v1, LOCATION_HAND) } {
         duel::confirm_cards(d, 1 - tp, &g);
         duel::shuffle_hand(d, tp);
-        if duel::is_existing_matching_card(d, Some(&structfilter), tp, LOCATION_ONFIELD, 0, 1, NO_EX) && maxlarva(d, tp) > 0 && canlarva(d, tp) && duel::select_yes_no(d, tp, aux::stringid(ID, 1)) {
-            duel::break_effect(d);
-            spawn(d, e, tp, 1);
+        if duel::is_existing_matching_card(d, Some(&structfilter), tp, LOCATION_ONFIELD, 0, 1, NO_EX) {
+            if maxlarva(d, tp) > 0 && canlarva(d, tp) && duel::select_yes_no(d, tp, aux::stringid(ID, 1)) {
+                duel::break_effect(d);
+                spawn(d, e, tp, 1);
+            }
+            lock(d, e, tp);
         }
     }
-    lock(d, e, tp);
 }
 fn larvasum(d: &mut Duel, _e: EffectId, c: CardId) -> bool {
     !card::is_set_card(d, c, &[SET_ZERG as u16])
