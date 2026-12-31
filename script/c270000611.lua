@@ -1,8 +1,8 @@
 --Zerg Nydus Network
---Zerg Nydus Network
 --scripted by Zedja
 local SET_ZERG=0xe06
 local s,id=GetID()
+
 function s.initial_effect(c)
 	--Activate 1 of these effects
 	local e1=Effect.CreateEffect(c)
@@ -15,6 +15,7 @@ function s.initial_effect(c)
 	e1:SetTarget(s.target)
 	e1:SetOperation(s.operation)
 	c:RegisterEffect(e1)
+
 	--Set this card from your GY, but banish it when it leaves the field
 	local e2=Effect.CreateEffect(c)
 	e2:SetDescription(aux.Stringid(id,1))
@@ -28,56 +29,99 @@ function s.initial_effect(c)
 	e2:SetOperation(s.setop)
 	c:RegisterEffect(e2)
 end
+
 s.listed_series={SET_ZERG}
+
+--The Fusion Monster must list the code of a face-up "Zerg" Continuous Trap you control.
 function s.structfilter(c,fc)
 	return c:IsFaceup() and c:IsSetCard(SET_ZERG) and c:IsContinuousTrap() and fc:ListsCode(c:GetCode())
 end
+
 function s.fusfilter(c,tp)
 	return Duel.IsExistingMatchingCard(s.structfilter,tp,LOCATION_ONFIELD,0,1,nil,c)
 end
+
+--Only use Fusion Materials that are on the field and currently controlled by the player activating this effect.
+function s.fusmat(c,e,tp)
+	return c:IsLocation(LOCATION_MZONE) and c:IsControler(tp) and c:IsAbleToGrave()
+end
+
 function s.fusionparams(c)
-	return {handler=c,fusfilter=s.fusfilter,matfilter=Fusion.OnFieldMat}
+	return {handler=c,fusfilter=s.fusfilter,matfilter=s.fusmat}
 end
+
+--The must_use argument is nil; mg is the allowed material group.
 function s.linkfilter(c,mg)
-	return c:IsSetCard(SET_ZERG) and c:IsLinkSummonable(mg)
+	return c:IsSetCard(SET_ZERG) and c:IsLinkSummonable(nil,mg)
 end
+
 function s.linkmat(tp)
 	return Duel.GetMatchingGroup(Card.IsFaceup,tp,LOCATION_MZONE,0,nil)
 end
+
+function s.linkgroup(tp,mg)
+	return Duel.GetMatchingGroup(s.linkfilter,tp,LOCATION_EXTRA,0,nil,mg)
+end
+
 function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
 	local params=s.fusionparams(e:GetHandler())
 	local b1=Fusion.SummonEffTG(params)(e,tp,eg,ep,ev,re,r,rp,0)
-	local b2=Duel.IsExistingMatchingCard(s.linkfilter,tp,LOCATION_EXTRA,0,1,nil,s.linkmat(tp))
+
+	local mg=s.linkmat(tp)
+	local lg=s.linkgroup(tp,mg)
+	local b2=(#lg>0)
+	lg:DeleteGroup()
+	mg:DeleteGroup()
+
 	if chk==0 then return b1 or b2 end
-	local op=Duel.SelectEffect(tp,
-		{b1,aux.Stringid(id,2)},
-		{b2,aux.Stringid(id,3)})
-	e:SetLabel(op)
+
+	local op
+	if b1 and b2 then
+		--SelectOption returns 0 for the first option and 1 for the second.
+		op=Duel.SelectOption(tp,true,aux.Stringid(id,2),aux.Stringid(id,3))+1
+	elseif b1 then
+		op=1
+	else
+		op=2
+	end
+
 	if op==1 then
-		--Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Trap you control, using monsters you control as material
+		--Fusion Summon 1 eligible Fusion Monster using monsters you control as material.
 		e:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON)
 		Fusion.SummonEffTG(params)(e,tp,eg,ep,ev,re,r,rp,1)
 	else
-		--Immediately after this effect resolves, Link Summon 1 "Zerg" Link Monster using monsters you control as material
+		--Immediately after this effect resolves, Link Summon 1 "Zerg" Link Monster.
 		e:SetCategory(CATEGORY_SPECIAL_SUMMON)
 		Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
 	end
+	--Set this after the Fusion helper's target function has run.
+	e:SetLabel(op)
 end
+
 function s.operation(e,tp,eg,ep,ev,re,r,rp)
 	if e:GetLabel()==1 then
 		Fusion.SummonEffOP(s.fusionparams(e:GetHandler()))(e,tp,eg,ep,ev,re,r,rp)
 	else
+		--Rebuild the material pool at resolution in case the field changed in the chain.
 		local mg=s.linkmat(tp)
-		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
-		local sc=Duel.SelectMatchingCard(tp,s.linkfilter,tp,LOCATION_EXTRA,0,1,1,nil,mg):GetFirst()
-		if sc then
-			Duel.LinkSummon(tp,sc,mg)
+		local lg=s.linkgroup(tp,mg)
+		if #lg>0 then
+			Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+			local sc=lg:Select(tp,1,1,nil):GetFirst()
+			if sc then
+				--Duel.LinkSummon uses must_use first, then the allowed material group.
+				Duel.LinkSummon(tp,sc,nil,mg)
+			end
 		end
+		lg:DeleteGroup()
+		mg:DeleteGroup()
 	end
 end
+
 function s.costfilter(c)
 	return c:IsFaceup() and c:IsSetCard(SET_ZERG) and (c:IsFusionMonster() or c:IsLinkMonster()) and c:IsAbleToExtraAsCost()
 end
+
 function s.setcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.costfilter,tp,LOCATION_MZONE,0,1,nil) end
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
@@ -85,11 +129,13 @@ function s.setcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	Duel.HintSelection(g)
 	Duel.SendtoDeck(g,nil,SEQ_DECKSHUFFLE,REASON_COST)
 end
+
 function s.settg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local c=e:GetHandler()
 	if chk==0 then return c:IsSSetable() end
 	Duel.SetOperationInfo(0,CATEGORY_LEAVE_GRAVE,c,1,tp,0)
 end
+
 function s.setop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
 	if c:IsRelateToEffect(e) and Duel.SSet(tp,c)>0 then
