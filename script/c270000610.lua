@@ -9,6 +9,8 @@ local s,id=GetID()
 function s.initial_effect(c)
 	c:EnableCounterPermit(COUNTER_EVOLUTION)
 	c:SetCounterLimit(COUNTER_EVOLUTION,5)
+	--You can only control 1 "Zerg Ultralisk Cavern"
+	c:SetUniqueOnField(1,0,id)
 	--Activate
 	local e0=Effect.CreateEffect(c)
 	e0:SetType(EFFECT_TYPE_ACTIVATE)
@@ -28,7 +30,7 @@ function s.initial_effect(c)
 	e1:SetRange(LOCATION_SZONE)
 	e1:SetOperation(s.ctop)
 	c:RegisterEffect(e1)
-	--1+: It cannot be destroyed by battle
+	--1+: This card cannot be destroyed by battle
 	local e2=Effect.CreateEffect(c)
 	e2:SetType(EFFECT_TYPE_FIELD)
 	e2:SetCode(EFFECT_INDESTRUCTABLE_BATTLE)
@@ -38,7 +40,7 @@ function s.initial_effect(c)
 	e2:SetTarget(s.unittg)
 	e2:SetValue(1)
 	c:RegisterEffect(e2)
-	--3+: It cannot be destroyed by your opponent's card effects
+	--3+: This card cannot be destroyed by your opponent's card effects
 	local e3=Effect.CreateEffect(c)
 	e3:SetType(EFFECT_TYPE_FIELD)
 	e3:SetCode(EFFECT_INDESTRUCTABLE_EFFECT)

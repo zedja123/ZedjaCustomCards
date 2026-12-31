@@ -9,6 +9,8 @@ local s,id=GetID()
 function s.initial_effect(c)
 	c:EnableCounterPermit(COUNTER_EVOLUTION)
 	c:SetCounterLimit(COUNTER_EVOLUTION,5)
+	--You can only control 1 "Zerg Hydralisk Den"
+	c:SetUniqueOnField(1,0,id)
 	--Activate
 	local e0=Effect.CreateEffect(c)
 	e0:SetType(EFFECT_TYPE_ACTIVATE)

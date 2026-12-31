@@ -9,6 +9,8 @@ local s,id=GetID()
 function s.initial_effect(c)
 	c:EnableCounterPermit(COUNTER_EVOLUTION)
 	c:SetCounterLimit(COUNTER_EVOLUTION,5)
+	--You can only control 1 "Zerg Spawning Pool"
+	c:SetUniqueOnField(1,0,id)
 	--Activate
 	local e0=Effect.CreateEffect(c)
 	e0:SetType(EFFECT_TYPE_ACTIVATE)
@@ -28,7 +30,7 @@ function s.initial_effect(c)
 	e1:SetRange(LOCATION_SZONE)
 	e1:SetOperation(s.ctop)
 	c:RegisterEffect(e1)
-	--1+: It can make a second attack during each Battle Phase
+	--1+: This card can make a second attack during each Battle Phase
 	local e2=Effect.CreateEffect(c)
 	e2:SetType(EFFECT_TYPE_FIELD)
 	e2:SetCode(EFFECT_EXTRA_ATTACK)

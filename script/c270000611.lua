@@ -4,12 +4,16 @@
 local SET_ZERG=0xe06
 local s,id=GetID()
 function s.initial_effect(c)
-	--Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Trap you control, using monsters you control as material
-	local e1=Fusion.CreateSummonEff({handler=c,fusfilter=s.fusfilter,matfilter=Fusion.OnFieldMat})
+	--Activate 1 of these effects
+	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
+	e1:SetType(EFFECT_TYPE_ACTIVATE)
+	e1:SetCode(EVENT_FREE_CHAIN)
 	e1:SetCountLimit(1,id)
 	e1:SetHintTiming(0,TIMING_MAIN_END|TIMINGS_CHECK_MONSTER)
 	e1:SetCondition(function() return Duel.IsMainPhase() end)
+	e1:SetTarget(s.target)
+	e1:SetOperation(s.operation)
 	c:RegisterEffect(e1)
 	--Set this card from your GY, but banish it when it leaves the field
 	local e2=Effect.CreateEffect(c)
@@ -31,8 +35,48 @@ end
 function s.fusfilter(c,tp)
 	return Duel.IsExistingMatchingCard(s.structfilter,tp,LOCATION_ONFIELD,0,1,nil,c)
 end
+function s.fusionparams(c)
+	return {handler=c,fusfilter=s.fusfilter,matfilter=Fusion.OnFieldMat}
+end
+function s.linkfilter(c,mg)
+	return c:IsSetCard(SET_ZERG) and c:IsLinkSummonable(nil,mg)
+end
+function s.linkmat(tp)
+	return Duel.GetMatchingGroup(Card.IsFaceup,tp,LOCATION_MZONE,0,nil)
+end
+function s.target(e,tp,eg,ep,ev,re,r,rp,chk)
+	local params=s.fusionparams(e:GetHandler())
+	local b1=Fusion.SummonEffTG(params)(e,tp,eg,ep,ev,re,r,rp,0)
+	local b2=Duel.IsExistingMatchingCard(s.linkfilter,tp,LOCATION_EXTRA,0,1,nil,s.linkmat(tp))
+	if chk==0 then return b1 or b2 end
+	local op=Duel.SelectEffect(tp,
+		{b1,aux.Stringid(id,2)},
+		{b2,aux.Stringid(id,3)})
+	e:SetLabel(op)
+	if op==1 then
+		--Fusion Summon 1 Fusion Monster from your Extra Deck that mentions a "Zerg" Continuous Trap you control, using monsters you control as material
+		e:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON)
+		Fusion.SummonEffTG(params)(e,tp,eg,ep,ev,re,r,rp,1)
+	else
+		--Immediately after this effect resolves, Link Summon 1 "Zerg" Link Monster using monsters you control as material
+		e:SetCategory(CATEGORY_SPECIAL_SUMMON)
+		Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
+	end
+end
+function s.operation(e,tp,eg,ep,ev,re,r,rp)
+	if e:GetLabel()==1 then
+		Fusion.SummonEffOP(s.fusionparams(e:GetHandler()))(e,tp,eg,ep,ev,re,r,rp)
+	else
+		local mg=s.linkmat(tp)
+		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+		local sc=Duel.SelectMatchingCard(tp,s.linkfilter,tp,LOCATION_EXTRA,0,1,1,nil,mg):GetFirst()
+		if sc then
+			Duel.LinkSummon(tp,sc,nil,mg)
+		end
+	end
+end
 function s.costfilter(c)
-	return c:IsFaceup() and c:IsSetCard(SET_ZERG) and c:IsFusionMonster() and c:IsAbleToExtraAsCost()
+	return c:IsFaceup() and c:IsSetCard(SET_ZERG) and (c:IsFusionMonster() or c:IsLinkMonster()) and c:IsAbleToExtraAsCost()
 end
 function s.setcost(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return Duel.IsExistingMatchingCard(s.costfilter,tp,LOCATION_MZONE,0,1,nil) end
