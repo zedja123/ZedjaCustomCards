@@ -56,7 +56,7 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     card::register_effect(d, c, e4, false);
 }
 fn thfilter(d: &mut Duel, c: CardId) -> bool {
-    card::is_code(d, c, &[CARD_QUEEN]) && card::is_able_to_hand(d, c, None)
+    card::is_able_to_hand(d, c, None) && (card::is_code(d, c, &[CARD_QUEEN]) || (card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_continuous_trap(d, c)))
 }
 fn acttg(d: &mut Duel, a: &EffArgs) -> bool {
     let tp = a.tp;

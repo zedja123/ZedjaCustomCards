@@ -21,7 +21,7 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     effect::set_code(d, e0, EVENT_FREE_CHAIN);
     effect::set_hint_timing(d, e0, 0, Some(TIMING_MAIN_END | TIMINGS_CHECK_MONSTER));
     card::register_effect(d, c, e0, false);
-    // If you control "Zerg Hatchery", you can activate this card from your hand
+    // If you control a face-up "Zerg" monster or "Zerg Hatchery", activate from hand
     let e00 = effect::create_effect(d, c);
     effect::set_type(d, e00, EFFECT_TYPE_SINGLE);
     effect::set_code(d, e00, EFFECT_TRAP_ACT_IN_HAND);
@@ -38,7 +38,8 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
 }
 fn handcon(d: &mut Duel, a: &EffArgs) -> bool {
     let p = effect::get_handler_player(d, a.e);
-    duel::is_existing_matching_card(d, Some(&aux::faceup_filter(|d, c| card::is_code(d, c, &[CARD_HATCHERY]))), p, LOCATION_ONFIELD, 0, 1, NO_EX)
+    duel::is_existing_matching_card(d, Some(&|d,c| card::is_faceup(d,c)&&((card::is_monster(d,c)&&card::is_set_card(d,c,&[SET_ZERG as u16]))||card::is_code(d,c,&[CARD_HATCHERY]))), p, LOCATION_ONFIELD,0,1,NO_EX)
+}
 }
 fn ctfilter(d: &mut Duel, c: CardId, tp: u8) -> bool {
     card::is_faceup(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_fusion_monster(d, c) && card::is_controler(d, c, tp)

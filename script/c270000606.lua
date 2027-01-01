@@ -10,7 +10,7 @@ local s,id=GetID()
 function s.initial_effect(c)
 	c:EnableCounterPermit(COUNTER_EVOLUTION)
 	c:SetCounterLimit(COUNTER_EVOLUTION,3)
-	--When this card is activated: You can add 1 "Zerg Queen" from your Deck to your hand
+	--When this card is activated: You can add 1 "Zerg" Continuous Trap or "Zerg Queen" from your Deck to your hand
 	local e1=Effect.CreateEffect(c)
 	e1:SetDescription(aux.Stringid(id,0))
 	e1:SetCategory(CATEGORY_TOHAND+CATEGORY_SEARCH)
@@ -55,7 +55,7 @@ s.listed_names={CARD_QUEEN,CARD_DRONE,TOKEN_LARVA}
 s.listed_series={SET_ZERG}
 s.counter_place_list={COUNTER_EVOLUTION}
 function s.thfilter(c)
-	return c:IsCode(CARD_QUEEN) and c:IsAbleToHand()
+	return c:IsAbleToHand() and (c:IsCode(CARD_QUEEN) or (c:IsSetCard(SET_ZERG) and c:IsContinuousTrap()))
 end
 function s.acttg(e,tp,eg,ep,ev,re,r,rp,chk)
 	if chk==0 then return true end

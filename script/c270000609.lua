@@ -17,7 +17,7 @@ function s.initial_effect(c)
 	e0:SetCode(EVENT_FREE_CHAIN)
 	e0:SetHintTiming(0,TIMING_MAIN_END|TIMINGS_CHECK_MONSTER)
 	c:RegisterEffect(e0)
-	--If you control "Zerg Hatchery", you can activate this card from your hand
+	--If you control a face-up "Zerg" monster or "Zerg Hatchery", activate this card from your hand
 	local e00=Effect.CreateEffect(c)
 	e00:SetType(EFFECT_TYPE_SINGLE)
 	e00:SetCode(EFFECT_TRAP_ACT_IN_HAND)
@@ -44,8 +44,11 @@ end
 s.listed_names={CARD_HATCHERY,CARD_MUTALISK}
 s.listed_series={SET_ZERG}
 s.counter_place_list={COUNTER_EVOLUTION}
+function s.actfilter(c)
+	return c:IsFaceup() and ((c:IsMonster() and c:IsSetCard(SET_ZERG)) or c:IsCode(CARD_HATCHERY))
+end
 function s.handcon(e)
-	return Duel.IsExistingMatchingCard(aux.FaceupFilter(Card.IsCode,CARD_HATCHERY),e:GetHandlerPlayer(),LOCATION_ONFIELD,0,1,nil)
+	return Duel.IsExistingMatchingCard(s.actfilter,e:GetHandlerPlayer(),LOCATION_ONFIELD,0,1,nil)
 end
 function s.ctfilter(c,tp)
 	return c:IsFaceup() and c:IsSetCard(SET_ZERG) and c:IsFusionMonster() and c:IsControler(tp)
