@@ -12,18 +12,19 @@ pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[ID, CARD_HATCHERY], li
 pub fn initial_effect(d: &mut Duel, c: CardId) {
     card::enable_revive_limit(d, c);
     card::set_spsummon_once(d, c, ID);
-    // Link Materials: 2 EARTH Insect monsters, including a "Zerg" monster
+    // Link Materials: 2 EARTH Insect monsters, including a "Zerg" monster, including a "Zerg" monster
     link::add_procedure(d, c, Some(mat_filter(matfilter)), 2, Some(2), Some(group_check(lcheck)), None, None);
     // If this face-up card would leave the field, return it to the Extra Deck instead
     let e1 = effect::create_effect(d, c);
     effect::set_type(d, e1, EFFECT_TYPE_SINGLE);
     effect::set_property(d, e1, EFFECT_FLAG_CANNOT_DISABLE, 0);
     effect::set_code(d, e1, EFFECT_LEAVE_FIELD_REDIRECT);
-    effect::set_condition(d, e1, Some(condition(|d, a| {
+    effect::set_condition(d, e1, Some(condition(move |d, a| {
         let e = a.e;
-        { let v1 = effect::get_handler(d, e).nil(); card::is_faceup(d, v1) && { let v2 = effect::get_handler(d, e).nil(); card::get_destination(d, v2) != LOCATION_EXTRA } }
+        let c = effect::get_handler(d, e).nil();
+        return card::is_faceup(d, c) && card::get_destination(d, c) != LOCATION_EXTRA;
     })));
-    effect::set_value(d, e1, LOCATION_DECKSHF as i64);
+    effect::set_value(d, e1, LOCATION_EXTRA as i64);
     card::register_effect(d, c, e1, false);
     // Your opponent cannot target "Zerg" Spells/Traps you control with card effects
     let e2 = effect::create_effect(d, c);
@@ -40,10 +41,10 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     effect::set_target_range(d, e3, LOCATION_MZONE, LOCATION_MZONE);
     effect::set_target(d, e3, Some(effect_card_fn(|d, e, c| card::is_faceup(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16]) && { let v1 = effect::get_handler(d, e).nil(); let v2 = card::get_linked_group(d, v1); group::is_contains(&v2, c) })));
     card::register_effect(d, c, e3, false);
-    // If this card is Link Summoned: Activate 1 "Zerg Hatchery" or 1 "Zerg" Continuous Trap from your hand, Deck, or GY
+    // If this card is Link Summoned: Activate 1 "Zerg Hatchery"
+    // or 1 "Zerg" Continuous Trap from your hand, Deck, or GY
     let e4 = effect::create_effect(d, c);
     effect::set_description(d, e4, aux::stringid(ID, 0));
-    effect::set_category(d, e4, CATEGORY_LEAVE_GRAVE);
     effect::set_type(d, e4, EFFECT_TYPE_SINGLE + EFFECT_TYPE_TRIGGER_O);
     effect::set_property(d, e4, EFFECT_FLAG_DELAY, 0);
     effect::set_code(d, e4, EVENT_SPSUMMON_SUCCESS);
@@ -55,23 +56,26 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     effect::set_target(d, e4, Some(cost_target(acttg)));
     effect::set_operation(d, e4, Some(operation(actop)));
     card::register_effect(d, c, e4, false);
-    // (Quick Effect): Return 1 "Zerg" Fusion Monster you control to the Extra Deck.
+    // (Quick Effect): You can return 1 "Zerg" Fusion Monster
+    // you control to the Extra Deck
     let e5 = effect::create_effect(d, c);
     effect::set_category(d, e5, CATEGORY_TOEXTRA);
     effect::set_type(d, e5, EFFECT_TYPE_QUICK_O);
     effect::set_code(d, e5, EVENT_FREE_CHAIN);
     effect::set_range(d, e5, LOCATION_MZONE);
-    effect::set_count_limit(d, e5, 1, ID, 0, 0);
-    effect::set_target(d, e5, Some(cost_target(returntg)));
-    effect::set_operation(d, e5, Some(operation(returnop)));
+    effect::set_count_limit(d, e5, 1, ID, 1, 0);
+    effect::set_target(d, e5, Some(cost_target(fusquicktg)));
+    effect::set_operation(d, e5, Some(operation(fusquick)));
     card::register_effect(d, c, e5, false);
-    // If a "Larva Token" is Special Summoned to your field: Fusion Summon a "Zerg" Fusion Monster to a zone this card points to
+    // If a "Larva Token" is Special Summoned to your field (Quick Effect):
+    // You can Fusion Summon 1 "Zerg" Fusion Monster from your Extra Deck
+    // to a zone this card points to, using monsters you control as Fusion Material
     let e6 = effect::create_effect(d, c);
     effect::set_category(d, e6, CATEGORY_SPECIAL_SUMMON + CATEGORY_FUSION_SUMMON);
-    effect::set_type(d, e6, EFFECT_TYPE_FIELD + EFFECT_TYPE_QUICK_O);
+    effect::set_type(d, e6, EFFECT_TYPE_QUICK_O);
     effect::set_code(d, e6, EVENT_SPSUMMON_SUCCESS);
     effect::set_range(d, e6, LOCATION_MZONE);
-    effect::set_count_limit(d, e6, 1, ID, 1, 0);
+    effect::set_count_limit(d, e6, 1, ID, 2, 0);
     effect::set_condition(d, e6, Some(condition(tkcon)));
     effect::set_target(d, e6, Some(cost_target(fustg)));
     effect::set_operation(d, e6, Some(operation(fusop)));
@@ -80,25 +84,27 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
 fn matfilter(d: &mut Duel, c: CardId, lc: Option<CardId>, sumtype: u64, tp: u8) -> bool {
     card::is_attribute_ctx(d, c, ATTRIBUTE_EARTH, lc, sumtype, Some(tp)) && card::is_race_ctx(d, c, RACE_INSECT, lc, sumtype, Some(tp))
 }
-fn lcheck(d: &mut Duel, g: &CardSet, _lc: CardId, _sumtype: u64, _tp: u8) -> bool {
-    group::is_exists(d, g, &|d, c| card::is_set_card(d, c, &[SET_ZERG as u16]), 1, NO_EX)
+fn lcheck(d: &mut Duel, g: &CardSet, lc: CardId, sumtype: u64, tp: u8) -> bool {
+    group::is_exists(d, g, &|d, c| card::is_set_card_ctx(d, c, &[SET_ZERG as u16], Some(lc), sumtype, Some(tp)), 1, NO_EX)
 }
-fn returnfilter(d: &mut Duel, c: CardId) -> bool {
+fn fusquickfilter(d: &mut Duel, c: CardId) -> bool {
     card::is_faceup(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_fusion_monster(d, c) && card::is_able_to_extra(d, c)
 }
-fn returntg(d: &mut Duel, a: &EffArgs) -> bool {
+fn fusquicktg(d: &mut Duel, a: &EffArgs) -> bool {
     let tp = a.tp;
     if a.chk == Some(0) {
-        return duel::is_existing_matching_card(d, Some(&returnfilter), tp, LOCATION_MZONE, 0, 1, NO_EX);
+        return duel::is_existing_matching_card(d, Some(&fusquickfilter), tp, LOCATION_MZONE, 0, 1, NO_EX);
     }
     duel::set_operation_info(d, 0, CATEGORY_TOEXTRA, None, 1, tp, LOCATION_MZONE as i32);
     true
 }
-fn returnop(d: &mut Duel, a: &EffArgs) {
+fn fusquick(d: &mut Duel, a: &EffArgs) {
     let tp = a.tp;
     duel::hint(d, HINT_SELECTMSG as u8, tp, HINTMSG_TODECK as u64);
-    let g = duel::select_matching_card(d, tp, Some(&returnfilter), tp, LOCATION_MZONE, 0, 1, 1, false, NO_EX).nil();
-    duel::send_to_deck(d, &g, None, SEQ_DECKSHUFFLE as i32, REASON_EFFECT, None);
+    let g = duel::select_matching_card(d, tp, Some(&fusquickfilter), tp, LOCATION_MZONE, 0, 1, 1, false, NO_EX).nil();
+    if !g.is_empty() {
+        duel::send_to_extra_p(d, &g, None, REASON_EFFECT, None);
+    }
 }
 fn zonemat(d: &mut Duel, mc: CardId, fc: CardId, mg: &CardSet, tp: u8, zone: u32) -> bool {
     duel::get_location_count_from_ex(d, tp, Some(tp), mc.into(), duel::ExtraCard::Card(fc), Some(zone)).0 > 0 && card::check_fusion_material(d, fc, Some(mg), Some(&CardSet::from_card(mc)), Some(tp as u64))
@@ -170,11 +176,7 @@ fn fusop(d: &mut Duel, a: &EffArgs) {
     }
 }
 fn actfilter(d: &mut Duel, c: CardId, tp: u8) -> bool {
-    if !(card::is_code(d, c, &[CARD_HATCHERY]) || (card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_continuous_trap(d, c))) {
-        return false;
-    }
-    let te = card::get_activate_effect(d, c).first().copied();
-    if card::is_forbidden(d, c) || te.is_none() || !effect::is_activatable(d, te.nil(), tp, true, true) {
+    if card::is_forbidden(d, c) {
         return false;
     }
     if card::is_code(d, c, &[CARD_HATCHERY]) {
@@ -187,7 +189,7 @@ fn acttg(d: &mut Duel, a: &EffArgs) -> bool {
     if a.chk == Some(0) {
         return duel::is_existing_matching_card(d, Some(&|d, c| actfilter(d, c, tp)), tp, (LOCATION_HAND + LOCATION_DECK) + LOCATION_GRAVE, 0, 1, NO_EX);
     }
-    duel::set_possible_operation_info(d, 0, CATEGORY_LEAVE_GRAVE, None, 1, tp, LOCATION_GRAVE as i32);
+    duel::set_possible_operation_info(d, 0, CATEGORY_LEAVE_GRAVE, None, 1, tp, 0);
     true
 }
 fn actop(d: &mut Duel, a: &EffArgs) {
@@ -199,11 +201,13 @@ fn actop(d: &mut Duel, a: &EffArgs) {
         return;
     }
     if card::is_field_spell(d, sc.nil()) {
-        duel::activate_field_spell(d, sc, a, None);
-    } else {
-        if duel::move_to_field(d, sc.nil(), tp, tp, LOCATION_SZONE as u16, POS_FACEUP as u8, true, None) {
-            let v2 = card::get_activate_effect(d, sc.nil()).first().copied().nil();
-            effect::use_count_limit(d, v2, tp, 1, false);
+        let fc = duel::get_field_card(d, tp, LOCATION_FZONE, 0);
+        if fc.is_some() {
+            duel::send_to_grave(d, fc.nil(), REASON_RULE, None, None);
+            duel::break_effect(d);
         }
+        duel::move_to_field(d, sc.nil(), tp, tp, LOCATION_FZONE as u16, POS_FACEUP as u8, true, None);
+    } else {
+        duel::move_to_field(d, sc.nil(), tp, tp, LOCATION_SZONE as u16, POS_FACEUP as u8, true, None);
     }
 }
