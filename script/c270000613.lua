@@ -52,7 +52,6 @@ function s.initial_effect(c)
 	--or 1 "Zerg" Continuous Trap from your hand, Deck, or GY
 	local e4=Effect.CreateEffect(c)
 	e4:SetDescription(aux.Stringid(id,0))
-	e4:SetCategory(CATEGORY_LEAVE_GRAVE)
 	e4:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
 	e4:SetProperty(EFFECT_FLAG_DELAY)
 	e4:SetCode(EVENT_SPSUMMON_SUCCESS)
@@ -183,16 +182,16 @@ function s.actfilter(c,tp)
 end
 
 function s.acttg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then
-		return Duel.IsExistingMatchingCard(
-			s.actfilter,tp,
-			LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE,
-			0,1,nil,tp
-		)
-	end
-	Duel.SetOperationInfo(
-		0,CATEGORY_LEAVE_GRAVE,nil,1,tp,LOCATION_GRAVE
-	)
+    if chk==0 then
+        return Duel.IsExistingMatchingCard(
+            s.actfilter,tp,
+            LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE,
+            0,1,nil,tp
+        )
+    end
+    Duel.SetPossibleOperationInfo(
+        0,CATEGORY_LEAVE_GRAVE,nil,1,tp,0
+    )
 end
 
 function s.actop(e,tp,eg,ep,ev,re,r,rp)
