@@ -1,23 +1,31 @@
 --Zerg Overlord
---Zerg Overlord
 --scripted by Zedja
+
 local SET_ZERG=0xe06
 local CARD_HATCHERY=270000606
 local TOKEN_LARVA=270000699
+
 local s,id=GetID()
+
 function s.initial_effect(c)
 	c:EnableReviveLimit()
 	c:SetSPSummonOnce(id)
+
 	--Link Materials: 2 EARTH Insect monsters, including a "Zerg" monster
 	Link.AddProcedure(c,s.matfilter,2,2,s.lcheck)
+
 	--If this face-up card would leave the field, return it to the Extra Deck instead
 	local e1=Effect.CreateEffect(c)
 	e1:SetType(EFFECT_TYPE_SINGLE)
 	e1:SetProperty(EFFECT_FLAG_CANNOT_DISABLE)
 	e1:SetCode(EFFECT_LEAVE_FIELD_REDIRECT)
-	e1:SetCondition(function(e) return e:GetHandler():IsFaceup() and e:GetHandler():GetDestination()~=LOCATION_EXTRA end)
-	e1:SetValue(LOCATION_DECKSHF)
+	e1:SetCondition(function(e)
+		local c=e:GetHandler()
+		return c:IsFaceup() and c:GetDestination()~=LOCATION_EXTRA
+	end)
+	e1:SetValue(LOCATION_EXTRA)
 	c:RegisterEffect(e1)
+
 	--Your opponent cannot target "Zerg" Spells/Traps you control with card effects
 	local e2=Effect.CreateEffect(c)
 	e2:SetType(EFFECT_TYPE_FIELD)
@@ -25,98 +33,178 @@ function s.initial_effect(c)
 	e2:SetCode(EFFECT_CANNOT_BE_EFFECT_TARGET)
 	e2:SetRange(LOCATION_MZONE)
 	e2:SetTargetRange(LOCATION_ONFIELD,0)
-	e2:SetTarget(function(e,c) return c:IsFaceup() and c:IsSetCard(SET_ZERG) and c:IsSpellTrap() end)
+	e2:SetTarget(function(e,c)
+		return c:IsFaceup() and c:IsSetCard(SET_ZERG) and c:IsSpellTrap()
+	end)
 	e2:SetValue(aux.tgoval)
 	c:RegisterEffect(e2)
+
 	--Your opponent cannot target "Zerg" monsters this card points to with card effects
 	local e3=e2:Clone()
 	e3:SetTargetRange(LOCATION_MZONE,LOCATION_MZONE)
-	e3:SetTarget(function(e,c) return c:IsFaceup() and c:IsSetCard(SET_ZERG) and e:GetHandler():GetLinkedGroup():IsContains(c) end)
+	e3:SetTarget(function(e,c)
+		return c:IsFaceup() and c:IsSetCard(SET_ZERG)
+			and e:GetHandler():GetLinkedGroup():IsContains(c)
+	end)
 	c:RegisterEffect(e3)
-	--If this card is Link Summoned: Activate 1 "Zerg Hatchery" or 1 "Zerg" Continuous Trap from your hand, Deck, or GY
+
+	--If this card is Link Summoned: Activate 1 "Zerg Hatchery"
+	--or 1 "Zerg" Continuous Trap from your hand, Deck, or GY
 	local e4=Effect.CreateEffect(c)
 	e4:SetDescription(aux.Stringid(id,0))
-	e4:SetCategory(CATEGORY_LEAVE_GRAVE+CATEGORY_TOFIELD)
+	e4:SetCategory(CATEGORY_LEAVE_GRAVE)
 	e4:SetType(EFFECT_TYPE_SINGLE+EFFECT_TYPE_TRIGGER_O)
 	e4:SetProperty(EFFECT_FLAG_DELAY)
 	e4:SetCode(EVENT_SPSUMMON_SUCCESS)
-	e4:SetCountLimit(1,id)
-	e4:SetCondition(function(e) return e:GetHandler():IsLinkSummoned() end)
+	e4:SetCountLimit(1,{id,0})
+	e4:SetCondition(function(e)
+		return e:GetHandler():IsLinkSummoned()
+	end)
 	e4:SetTarget(s.acttg)
 	e4:SetOperation(s.actop)
 	c:RegisterEffect(e4)
-	--(Quick Effect): Return 1 "Zerg" Fusion Monster you control to the Extra Deck.
+
+	--(Quick Effect): You can return 1 "Zerg" Fusion Monster
+	--you control to the Extra Deck
 	local e5=Effect.CreateEffect(c)
 	e5:SetCategory(CATEGORY_TOEXTRA)
 	e5:SetType(EFFECT_TYPE_QUICK_O)
 	e5:SetCode(EVENT_FREE_CHAIN)
 	e5:SetRange(LOCATION_MZONE)
-	e5:SetCountLimit(1,{id,0})
-	e5:SetCost(s.fuscost)
+	e5:SetCountLimit(1,{id,1})
+	e5:SetTarget(s.fusquicktg)
+	e5:SetOperation(s.fusquick)
 	c:RegisterEffect(e5)
-	--If a "Larva Token" is Special Summoned to your field: Fusion Summon a "Zerg" Fusion Monster to a zone this card points to
+
+	--If a "Larva Token" is Special Summoned to your field (Quick Effect):
+	--You can Fusion Summon 1 "Zerg" Fusion Monster from your Extra Deck
+	--to a zone this card points to, using monsters you control as Fusion Material
 	local e6=Effect.CreateEffect(c)
 	e6:SetCategory(CATEGORY_SPECIAL_SUMMON+CATEGORY_FUSION_SUMMON)
-	e6:SetType(EFFECT_TYPE_FIELD+EFFECT_TYPE_TRIGGER_O)
+	e6:SetType(EFFECT_TYPE_QUICK_O)
 	e6:SetCode(EVENT_SPSUMMON_SUCCESS)
 	e6:SetRange(LOCATION_MZONE)
-	e6:SetCountLimit(1,{id,1})
+	e6:SetCountLimit(1,{id,2})
 	e6:SetCondition(s.tkcon)
 	e6:SetTarget(s.fustg)
 	e6:SetOperation(s.fusop)
 	c:RegisterEffect(e6)
 end
+
 s.listed_names={id,CARD_HATCHERY}
 s.listed_series={SET_ZERG}
 s.material_setcode=SET_ZERG
+
+--Link Materials
 function s.matfilter(c,lc,sumtype,tp)
-	return c:IsAttribute(ATTRIBUTE_EARTH,lc,sumtype,tp) and c:IsRace(RACE_INSECT,lc,sumtype,tp)
+	return c:IsAttribute(ATTRIBUTE_EARTH,lc,sumtype,tp)
+		and c:IsRace(RACE_INSECT,lc,sumtype,tp)
 end
+
 function s.lcheck(g,lc,sumtype,tp)
 	return g:IsExists(Card.IsSetCard,1,nil,SET_ZERG,lc,sumtype,tp)
 end
-function s.fuscostfilter(c)
-	return c:IsFaceup() and c:IsSetCard(SET_ZERG) and c:IsFusionMonster() and c:IsAbleToExtraAsCost()
+
+--Return a "Zerg" Fusion Monster to the Extra Deck
+function s.fusquickfilter(c)
+	return c:IsFaceup() and c:IsSetCard(SET_ZERG)
+		and c:IsFusionMonster() and c:IsAbleToExtra()
 end
-function s.fuscost(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.IsExistingMatchingCard(s.fuscostfilter,tp,LOCATION_MZONE,0,1,nil) end
+
+function s.fusquicktg(e,tp,eg,ep,ev,re,r,rp,chk)
+	if chk==0 then
+		return Duel.IsExistingMatchingCard(
+			s.fusquickfilter,tp,LOCATION_MZONE,0,1,nil
+		)
+	end
+	Duel.SetOperationInfo(0,CATEGORY_TOEXTRA,nil,1,tp,LOCATION_MZONE)
+end
+
+function s.fusquick(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TODECK)
-	local g=Duel.SelectMatchingCard(tp,s.fuscostfilter,tp,LOCATION_MZONE,0,1,1,nil)
-	Duel.SendtoExtraP(g,nil,REASON_COST)
+	local g=Duel.SelectMatchingCard(
+		tp,s.fusquickfilter,tp,LOCATION_MZONE,0,1,1,nil
+	)
+	if #g>0 then
+		Duel.SendtoExtraP(g,nil,REASON_EFFECT)
+	end
 end
+
+--Fusion Summon
 function s.fusfilter(c,tp)
 	return c:IsSetCard(SET_ZERG) and c:IsFusionMonster()
 end
+
 function s.tkfilter(c,tp)
 	return c:IsCode(TOKEN_LARVA) and c:IsControler(tp)
 end
+
 function s.tkcon(e,tp,eg,ep,ev,re,r,rp)
 	return eg:IsExists(s.tkfilter,1,nil,tp)
 end
+
 function s.fusmat(c,e,tp)
-	return c:IsLocation(LOCATION_MZONE) and c:IsControler(tp) and c:IsAbleToGrave()
+	return c:IsMonster() and c:IsLocation(LOCATION_MZONE)
+		and c:IsControler(tp) and c:IsAbleToGrave()
 end
+
 function s.fustg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local zone=e:GetHandler():GetLinkedZone(tp)&ZONES_MMZ
-	return zone~=0 and Fusion.SummonEffTG({handler=e:GetHandler(),fusfilter=s.fusfilter,matfilter=s.fusmat,zone=zone})(e,tp,eg,ep,ev,re,r,rp,chk)
+	if zone==0 then return false end
+
+	local params={
+		fusfilter=s.fusfilter,
+		matfilter=s.fusmat,
+		chkf=tp|(zone<<40)
+	}
+	return Fusion.SummonEffTG(params)(e,tp,eg,ep,ev,re,r,rp,chk)
 end
+
 function s.fusop(e,tp,eg,ep,ev,re,r,rp)
 	local zone=e:GetHandler():GetLinkedZone(tp)&ZONES_MMZ
-	if zone~=0 then Fusion.SummonEffOP({handler=e:GetHandler(),fusfilter=s.fusfilter,matfilter=s.fusmat,zone=zone})(e,tp,eg,ep,ev,re,r,rp) end
+	if zone==0 then return end
+
+	local params={
+		fusfilter=s.fusfilter,
+		matfilter=s.fusmat,
+		chkf=tp|(zone<<40)
+	}
+	Fusion.SummonEffOP(params)(e,tp,eg,ep,ev,re,r,rp)
 end
+
+--Activate "Zerg Hatchery" or a "Zerg" Continuous Trap
 function s.actfilter(c,tp)
 	if c:IsForbidden() then return false end
 	if c:IsCode(CARD_HATCHERY) then return true end
-	return Duel.GetLocationCount(tp,LOCATION_SZONE)>0 and c:IsSetCard(SET_ZERG) and c:IsContinuousTrap() and c:CheckUniqueOnField(tp)
+	return Duel.GetLocationCount(tp,LOCATION_SZONE)>0
+		and c:IsSetCard(SET_ZERG)
+		and c:IsContinuousTrap()
+		and c:CheckUniqueOnField(tp)
 end
+
 function s.acttg(e,tp,eg,ep,ev,re,r,rp,chk)
-	if chk==0 then return Duel.IsExistingMatchingCard(s.actfilter,tp,LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE,0,1,nil,tp) end
-	Duel.SetOperationInfo(0,CATEGORY_TOFIELD,nil,1,tp,LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE)
+	if chk==0 then
+		return Duel.IsExistingMatchingCard(
+			s.actfilter,tp,
+			LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE,
+			0,1,nil,tp
+		)
+	end
+	Duel.SetOperationInfo(
+		0,CATEGORY_LEAVE_GRAVE,nil,1,tp,LOCATION_GRAVE
+	)
 end
+
 function s.actop(e,tp,eg,ep,ev,re,r,rp)
 	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_TOFIELD)
-	local sc=Duel.SelectMatchingCard(tp,s.actfilter,tp,LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE,0,1,1,nil,tp):GetFirst()
+	local sc=Duel.SelectMatchingCard(
+		tp,s.actfilter,tp,
+		LOCATION_HAND+LOCATION_DECK+LOCATION_GRAVE,
+		0,1,1,nil,tp
+	):GetFirst()
+
 	if not sc then return end
+
 	if sc:IsFieldSpell() then
 		local fc=Duel.GetFieldCard(tp,LOCATION_FZONE,0)
 		if fc then
