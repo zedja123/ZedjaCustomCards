@@ -103,6 +103,13 @@ fn burrowtg(d: &mut Duel, a: &EffArgs) -> bool {
             tp == rp
         }));
     }
+    if evolution(d, tp) >= 5 {
+        duel::set_chain_limit(d, lua_fn(|d, a| {
+            let rp = a.p(1);
+            let tp = a.p(2);
+            tp == rp
+        }));
+    }
     true
 }
 fn burrowop(d: &mut Duel, a: &EffArgs) {
