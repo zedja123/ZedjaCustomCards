@@ -11,6 +11,7 @@ def mk(code, ty, d=False): return E(code, ty, d)
 CONST = {}
 for f in ('ygo-core/src/constants.rs', 'ygo-cards/src/constants.rs'):
     for m in re.finditer(r'^pub const (\w+): (\w+) =', open(R + f).read(), re.M): CONST[m.group(1)] = m.group(2)
+CONST_ALIASES = {}
 INTS = ('u8', 'u16', 'u32', 'u64', 'i32', 'i64', 'usize', 'lit', 'f64')
 KEY = {'type', 'ref', 'loc_', 'move', 'match', 'fn', 'd', 'a', 'mod', 'use', 'box', 'group', 'card', 'effect', 'cost', 'aux', 'chain', 'duel', 'link', 'xyz', 'condition', 'operation'}
 FNAMES = {'condition': 'cond', 'operation': 'op', 'cost': 'cost_fn', 'drop': 'drop_op'}
@@ -20,7 +21,7 @@ PT = {'card': 'CardId', 'ocard': 'Option<CardId>', 'effect': 'EffectId', 'oeffec
 DEF = {('add_procedure', 'mustbemat'): 'false', ('set_property', 'v2'): '0', ('set_reset', 'c'): '1', ('register_effect', 'forced'): 'false', ('cancel_to_grave', 'cancel'): 'true', ('damage', 'is_step'): 'false', ('recover', 'is_step'): 'false',
        ('disable_shuffle_check', 'disable'): 'true', ('hint_selection', 'selection'): 'true', ('overlay', 'send_to_grave'): 'false', ('register_flag_effect', 'label'): '0', ('is_player_can_draw', 'count'): '0',
        ('s_set', 'confirm'): 'true', ('is_s_setable', 'ign'): 'false', ('negate_effects', 'negates_cards'): 'false', ('is_has_property', 'f2'): '0', ('is_can_be_disabled_by_effect', 'is_monster_effect'): 'true',
-       ('select_unselect_group', 'seltp'): '0', ('select_unselect_group', 'cancelable'): 'false', ('is_player_can_special_summon_monster', 'sumtype'): '0', ('discard', 'other'): 'false', ('set_target_range', 'o'): '0', ('get_field_group', 'location2'): '0'}
+       ('select_unselect_group', 'seltp'): '0', ('select_unselect_group', 'cancelable'): 'false', ('is_player_can_special_summon_monster', 'sumtype'): '0', ('discard', 'other'): 'false', ('set_target_range', 'o'): '0', ('get_field_group', 'location2'): '0', ('add_counter', 'singly'): 'false', ('get_release_group', 'hand'): 'false', ('get_release_group', 'oppo'): 'false', ('use_count_limit', 'count'): '1', ('use_count_limit', 'oath_only'): 'false'}
 for f in ('link_summon', 'synchro_summon', 'xyz_summon', 'is_link_summonable', 'is_synchro_summonable', 'is_xyz_summonable'): DEF[f, 'minc'] = DEF[f, 'maxc'] = '0'
 NAMEMAP = {'SendtoGrave': 'send_to_grave', 'SendtoHand': 'send_to_hand', 'SendtoDeck': 'send_to_deck', 'SendtoExtraP': 'send_to_extra_p', 'SetSPSummonOnce': 'set_spsummon_once', 'NonTunerEx2': 'non_tuner_ex'}
 FIRST = {'get_code', 'get_original_code_rule', 'get_location_count', 'get_location_count_from_ex', 'get_m_zone_count'}
@@ -48,7 +49,7 @@ isname = re.compile(r'[a-z_]\w*').fullmatch
 class Fn:
     """The state while one Rust function is written."""
     def __init__(s, g, env, ret, eff=False):
-        s.g = g; s.env = env; s.ret = ret; s.pre = []; s.n = 0; s.eff = eff; s.mut = set(); s.rt = None
+        s.g = g; s.env = env; s.ret = ret; s.pre = []; s.n = 0; s.eff = eff; s.mut = set(); s.rt = None; s.uninit = {}
 class Gen:
     def __init__(s, path):
         s.src = open(path).read(); s.code = int(re.search(r'c(\d+)\.lua', path).group(1)); s.ast = port_lua.parse(s.src)
@@ -82,9 +83,10 @@ class Gen:
     def fit(s, x, want, fn):
         """x (E) as a Rust argument of type want."""
         w = want.replace('super::', '').replace('crate::lua::', '').replace('&mut ', '').strip(); c, t = x.code, x.ty
-        w = {'Group': 'CardSet', '&Group': '&CardSet', 'impl Into<super::CardOrGroup>': 'impl Into<CardOrGroup>'}.get(w, w)
+        w = {'Group': 'CardSet', '&Group': '&CardSet', 'Option<&Group>': 'Option<&CardSet>', 'impl Into<super::CardOrGroup>': 'impl Into<CardOrGroup>'}.get(w, w)
         place = bool(isname(c))
         m = re.fullmatch(r'Option<(\w+)>', w)
+        if w == 'SummonEff' and t == 'fusion::SummonEff': return c + '.clone()'
         if w in INTS: return s.conv(x, w, fn)
         if m and m.group(1) in INTS: return 'None' if t == 'nil' else f'Some({s.conv(x, m.group(1), fn)})'
         if w == 'bool': return 'false' if t == 'nil' else s.truth(x)
@@ -96,6 +98,7 @@ class Gen:
         if w == 'CardSet':
             return {'card': f'{c}.into()', 'group': c + '.clone()' * place, 'gref': c + '.clone()', 'nil': 'CardSet::new()', 'ogroup': c + '.clone()' * place + '.nil()'}[t]
         if w == '&CardSet': return {'group': '&' + c, 'gref': c, 'ogroup': '&' + c + '.clone()' * place + '.nil()', 'card': f'&CardSet::from_card({c})'}[t]
+        if w == 'Option<&CardSet>': return {'card': f'Some(&CardSet::from_card({c}))', 'ocard': f'Some(&CardSet::from_card({c}.nil()))', 'group': f'Some(&{c})', 'gref': f'Some({c})', 'ogroup': f'{c}.as_ref()', 'nil': 'None'}[t]
         if w in ('impl Into<CardSet>', 'impl Into<CardOrGroup>'):
             return {'card': c, 'ocard': atom(c) + '.nil()', 'group': '&' * place + c, 'gref': c, 'ogroup': c + '.clone()' * place + '.nil()'}[t]
         if w == 'Option<CardSet>':
@@ -126,7 +129,7 @@ class Gen:
         vals = list(first) + list(args); i = 0
         for pn, pt in ps:
             ptt = pt.replace('super::', '').replace('crate::lua::', '')
-            if pn == 'cancelable' and name in ('select_matching_card', 'select_target', 'select'):
+            if pn == 'cancelable' and name in ('select_matching_card', 'select_target', 'select', 'filter_select'):
                 if i < len(vals) and isinstance(vals[i], tuple) and vals[i][0] in ('true', 'false') and not isinstance(vals[i], E): out.append(vals[i][0]); i += 1
                 else: out.append('false')
                 continue
@@ -135,8 +138,17 @@ class Gen:
                 extra = None
                 for k, (pn2, pt2) in enumerate(ps):
                     if 'Exclude' in pt2: extra = k
-                used = len(ps) - len([1 for p in ps if p[0] == 'cancelable' and not any(isinstance(v, tuple) and not isinstance(v, E) and v[0] in ('true', 'false') for v in vals[6:])])
-                ex = vals[used:] if extra is not None else []
+                has_optional_cancelable = name in ('select_matching_card', 'select_target', 'select', 'filter_select')
+                cancelable_i = next((k for k, (pn2, _) in enumerate(ps) if pn2 == 'cancelable'), None) if has_optional_cancelable else None
+                cancelable_given = (
+                    cancelable_i is not None
+                    and cancelable_i < len(vals)
+                    and isinstance(vals[cancelable_i], tuple)
+                    and not isinstance(vals[cancelable_i], E)
+                    and vals[cancelable_i][0] in ('true', 'false')
+                )
+                used = len(ps) - int(cancelable_i is not None and not cancelable_given)
+                ex = vals[used:] if extra is not None or ptt == 'ValueFn' else []
                 if ptt == 'ValueFn':
                     out.append(s.filt(fa, ex, fn, 'i64')); continue
                 f = s.filt(fa, ex, fn)
@@ -165,13 +177,83 @@ class Gen:
             else: raise Skip(f'no default for {mod}::{name} {pn}')
         # a value computed with d after an argument was written is hoisted: the text above has no d left
         r = E(f"{mod}::{name}({', '.join(out)})", s.rtype(ret), usesd)
-        if name in FIRST: r = E(r.code + ('.0' if 'location' in name or 'zone' in name else '[0]'), 'i32' if ret.startswith('(') else 'u32', True)
-        if name == 'announce_number': r = E(r.code + '.nil().0', 'u64', True)
-        if name in ('select_matching_card', 'select'): r = E(r.code + '.nil()', 'group', True)
+        if mod == 'group' and name == 'get_max_group':
+            r = E(r.code + '.map(|(g, _)| g)', 'ogroup', usesd)
+        if name in FIRST and (mod == 'card' or ret.startswith('(')): r = E(r.code + ('.0' if 'location' in name or 'zone' in name else '[0]'), 'i32' if ret.startswith('(') else 'u32', True)
+        if mod == 'card' and name == 'get_activate_effect': r = E(r.code + '.first().copied()', 'oeffect', usesd)
+        if name in ('announce_number', 'announce_number_range'): r = E(r.code + '.nil().0', 'u64', True)
+        if name in ('select_matching_card', 'select', 'filter_select'): r = E(r.code + '.nil()', 'group', True)
         return r
     def rtype(s, r):
         r = r.replace('super::', '')
         return {'CardId': 'card', 'Option<CardId>': 'ocard', 'EffectId': 'effect', 'Option<EffectId>': 'oeffect', 'Group': 'group', 'CardSet': 'group', 'Option<Group>': 'ogroup', 'Option<CardSet>': 'ogroup', '': 'unit', 'Option<usize>': 'ousize', 'LuaFn': 'luafn'}.get(r, r)
+    def fusion_params(s, n, fn):
+        fields = {}
+        for key, value in n[1]:
+            if key is None or key in fields:
+                raise Skip('Fusion params must use unique named fields')
+            fields[key] = value
+        # Lua's FunctionWithNamedArgs signature omits these table keys.
+        unsupported = set(fields) - {'fusfilter', 'matfilter', 'handler'}
+        if unsupported:
+            raise Skip('Fusion params fields ' + ', '.join(sorted(unsupported)))
+        out = []
+        if 'fusfilter' in fields and fields['fusfilter'] != ('nil',):
+            value = fields['fusfilter']
+            if value[0] != 'index' or value[1] != ('name', 's') or value[2][0] != 'str':
+                raise Skip('Fusion fusfilter must reference an s function')
+            name = value[2][1]
+            if name not in s.funcs or s.funcs[name][1] != ['c', 'tp']:
+                raise Skip('Fusion fusfilter must accept (c, tp)')
+            rust_name, _, ret = s.func(name, types=['card', 'u8'])
+            if ret != 'bool':
+                raise Skip('Fusion fusfilter must return bool')
+            out.append(f'fusfilter: Some(std::sync::Arc::new({rust_name}))')
+        if 'matfilter' in fields and fields['matfilter'] != ('nil',):
+            value = fields['matfilter']
+            if value == ('index', ('name', 'Fusion'), ('str', 'OnFieldMat')):
+                out.append('matfilter: Some(fusion::on_field_mat())')
+                return E('fusion::SummonEff { ' + ', '.join(out + ['..Default::default()']) + ' }', 'fusion::SummonEff', False)
+            if value[0] != 'index' or value[1] != ('name', 's') or value[2][0] != 'str':
+                raise Skip('Fusion matfilter must reference an s function')
+            name = value[2][1]
+            params = s.funcs.get(name, (None, []))[1]
+            if params not in (['c', 'e', 'tp'], ['c', 'e', 'tp', 'chk']):
+                raise Skip('Fusion matfilter must accept (c, e, tp[, chk])')
+            rust_name, _, ret = s.func(name, types=['card', 'effect', 'u8', 'i64'])
+            if ret != 'bool':
+                raise Skip('Fusion matfilter must return bool')
+            call_args = ', '.join(['d', 'c', 'e', 'tp', 'extra'][:len(params) + 1])
+            out.append(f'matfilter: Some(std::sync::Arc::new(|d, c, e, tp, extra| {rust_name}({call_args})))')
+        return E('fusion::SummonEff { ' + ', '.join(out + ['..Default::default()']) + ' }', 'fusion::SummonEff', False)
+    def ritual_params(s, n, fn):
+        if n[0] != 'table':
+            raise Skip('Ritual.CreateProc expects named params')
+        fields = {}
+        for key, value in n[1]:
+            if key is None or key in fields:
+                raise Skip('Ritual params must use unique named fields')
+            fields[key] = value
+        if 'handler' not in fields:
+            raise Skip('Ritual params require handler')
+        handler = fields.pop('handler')
+        unsupported = set(fields) - {'lvtype', 'filter', 'desc', 'location'}
+        if unsupported:
+            raise Skip('Ritual params fields ' + ', '.join(sorted(unsupported)))
+        out = []
+        if 'lvtype' in fields:
+            value = s.hoist(s.ex(fields['lvtype'], fn), fn)
+            out.append(f'lvtype: {s.conv(value, "u32", fn)}')
+        if 'filter' in fields and fields['filter'] != ('nil',):
+            filt = s.filt(fields['filter'], [], fn)
+            if filt != 'None':
+                out.append(f'filter: Some(std::sync::Arc::new({filt.removeprefix("&")}))')
+        for field, ty in (('desc', 'u64'), ('location', 'u32')):
+            if field in fields and fields[field] != ('nil',):
+                value = s.hoist(s.ex(fields[field], fn), fn)
+                out.append(f'{field}: Some({s.conv(value, ty, fn)})')
+        params = E('ritual::RitualProc { ' + ', '.join(out + ['..Default::default()']) + ' }', 'RitualProc', False)
+        return handler, params
     # ---- functions as values
     def filt(s, f, extras, fn, ret='bool'):
         """A closure |d, c| for a Lua filter; 'None' for nil. The parameter is x where c would hide a captured card."""
@@ -192,6 +274,14 @@ class Gen:
                 pc = s.par_c; b = s.fbody(f[2][0], ([s.hoist(s.ex(x, fn), fn) for x in f[2][1:]] if n == 'FaceupFilter' else []) + ex, fn, ret)
                 return f'&aux::{snake(n)}(|d, {pc}| {b})'
             if n == 'FilterBoolFunction': return f'&|d, {s.par_c}| {s.fbody(f[2][0], [s.hoist(s.ex(x, fn), fn) for x in f[2][1:]], fn, ret)}'
+            if n in ('AND', 'OR', 'NOT'):
+                if ret != 'bool' or not f[2] or (n == 'NOT' and len(f[2]) != 1):
+                    raise Skip('aux.' + n + ' filter shape')
+                pc = s.par_c
+                bodies = [s.fbody(x, ex, fn, ret) for x in f[2]]
+                if n == 'NOT': return f'&|d, {pc}| !({bodies[0]})'
+                op = ' && ' if n == 'AND' else ' || '
+                return f'&|d, {pc}| ' + op.join(f'({body})' for body in bodies)
             raise Skip('filter aux.' + n)
         if f[0] == 'index' and f[1] == ('name', 's') and not ex and ret == 'bool':
             n, ps, rt = s.func(f[2][1]); 
@@ -226,7 +316,7 @@ class Gen:
             if v[2][1] == 'StatChangeDamageStepCondition': return 'condition(|d, _a| aux::stat_change_damage_step_condition(d))'
             if v[2][1] == 'TRUE': return 'lua_fn(|_d, _a| true)'
             return f'aux::{snake(v[2][1])}()'
-        if v[0] == 'call': return s.ex(v, fn).code
+        if v[0] == 'call': return s.hoist(s.ex(v, fn), fn).code
         if v[0] == 'function':
             kind, params, env, ret, eff, pro = s.shape(v, pn, dict(fn.env))
             g = Fn(s, env, ret, eff)
@@ -250,7 +340,9 @@ class Gen:
         for r in rs:
             while r[0] == 'paren': r = r[1]
             if r[0] in ('true', 'false') or r[0] == 'un' and r[1] == 'not' or r[0] == 'bin' and r[1] in ('and', '==', '~=', '<', '>', '<=', '>='): return 'bool'
-            if r[0] == 'bin' and r[1] == 'or': return 'bool'
+            if r[0] == 'bin' and r[1] == 'or':
+                if r[3][0] == 'num': return 'i64'
+                return 'bool'
             if r[0] == 'method' and re.match(r'Is|Has|Lists|Check', r[2]): return 'bool'
             if r[0] == 'call' and r[1][0] == 'index' and re.match(r'Is|Check|.*Condition', r[1][2][1]): return 'bool'
             if r[0] == 'call' and r[1][0] == 'index' and r[1][1] == ('name', 's'): return s.retkind(s.funcs[r[1][2][1]][2])
@@ -275,7 +367,7 @@ class Gen:
             if p not in used: continue
             n = p + '_' if p in KEY else p
             if p in ('e',): c, t = f'a.e({i})', 'effect'
-            elif p in ('te', 're'): c, t = f'a.v({i}).as_effect()', 'oeffect'
+            elif p in ('te', 're', 'se'): c, t = f'a.v({i}).as_effect()', 'oeffect'
             elif s.isc(p): c, t = (f'a.card({i})', 'ocard') if s.nilp(f, p) else (f'a.c({i})', 'card')
             elif p in ('tp', 'p', 'rp', 'ep', 'sump', 'targetp'): c, t = f'a.p({i})', 'u8'
             elif p in ('eg', 'g', 'sg'): c, t = f'a.g({i})', 'group'
@@ -309,6 +401,7 @@ class Gen:
                 if types and types[i]: t = types[i]
                 elif s.isc(p): t = 'card'
                 elif p in ('e', 'te', 're'): t = 'effect'
+                elif p == 'se': t = 'oeffect'
                 elif p in ('tp', 'p', 'cp', 'rp', 'ep'): t = 'u8'
                 elif re.fullmatch(r'\w*g\d?', p): t = 'gref'
                 elif p == 'sumtype' or p == 'st': t = 'u64'
@@ -408,6 +501,9 @@ class Gen:
             if v == 'id': return E('ID', 'u32', False)
             if v in s.consts: return E(v, 'u64' if v.startswith('RACE') else 'u32', False)
             if v in CONST: return E(v, CONST[v], False)
+            if v in CONST_ALIASES and CONST_ALIASES[v] in CONST:
+                alias = CONST_ALIASES[v]
+                return E(alias, CONST[alias], False)
             raise Skip(f'unknown name {v}')
         if k == 'un':
             if n[1] == 'not':
@@ -427,6 +523,7 @@ class Gen:
         if k == 'method':
             if n[2] == 'GetFirst' and n[1][0] == 'method' and False: pass
             o = s.ex(n[1], fn); return s.method(o, n[2], n[3], fn)
+        if k == 'table': return s.fusion_params(n, fn)
         if k == 'call': return s.fcall(n, fn)
         if k == 'index' and n[1] == ('name', 's') and n[2][1] not in s.funcs: raise Skip('s.' + str(n[2][1]))
         raise Skip(f'expr {k} {str(n)[:80]}')
@@ -439,8 +536,8 @@ class Gen:
         op, l, r = n[1:]
         if op in ('and', 'or'):
             if op == 'or' and l[0] == 'bin' and l[1] == 'and':
-                y = s.ex(l[3], fn) if l[3][0] in ('num', 'name', 'str') else None
-                if y and y.ty not in ('bool', 'ocard', 'ogroup'):
+                y = s.scoped(lambda: s.ex(l[3], fn), fn)
+                if y and y.ty in INTS:
                     c = s.ex(l[2], fn); z = s.ex(r, fn); a, b, t = s.num2(y, z, 'x', fn); return E(f'if {s.truth(c)} {{ {a} }} else {{ {b} }}', t, True)
             a = s.ex(l, fn); b = s.scoped(lambda: s.ex(r, fn), fn); A, B = s.truth(a), s.truth(b); o = '&&' if op == 'and' else '||'
             other = ' || ' if op == 'and' else ' && '
@@ -508,11 +605,45 @@ class Gen:
             x = s.hoist(s.ex(v, fn), fn); return E(f"effect::set_value(d, {o.code}, {s.conv(x, 'i64', fn)})", 'unit', True)
         return E(f"effect::{f}(d, {o.code}, Some({s.luafn(v, fn, 'f' if (v[0] == 'function' or v[0] == 'index' and v[1] == ('name', 's')) and s.fparams(v)[:2] == ['e', 'c'] else name)}))", 'unit', True)
     def fparams(s, v): return v[1] if v[0] == 'function' else s.funcs[v[2][1]][1]
+    def fusion_summon_call(s, helper, params_ast, args, fn):
+        params = s.hoist(s.ex(params_ast, fn), fn)
+        if params.ty != 'fusion::SummonEff':
+            raise Skip('Fusion summon helper requires SummonEff params')
+        callback_args = [('name', name) for name in STD[:8]]
+        if not fn.eff:
+            raise Skip('Fusion summon helper requires an effect callback')
+        if helper == 'SummonEffTG':
+            if len(args) != 9 or args[:8] != callback_args:
+                raise Skip('Fusion.SummonEffTG callback arguments')
+            check = args[8]
+            if check == ('name', 'chk') and fn.env.get('chk') == ('chk', 'chk'):
+                return E(f'fusion::summon_eff_tg_call(d, &{params.code}, a)', 'bool', True)
+            if not isinstance(check, tuple) or len(check) != 2 or check[0] != 'num' or check[1] not in ('0', '1'):
+                raise Skip('Fusion.SummonEffTG callback arguments')
+            return E(f'fusion::summon_eff_tg_call(d, &{params.code}, &EffArgs {{ chk: Some({check[1]}), ..a.clone() }})', 'bool', True)
+        if len(args) != 8 or args != callback_args:
+            raise Skip('Fusion.SummonEffOP callback arguments')
+        return E(f'fusion::summon_eff_op_call(d, &{params.code}, a)', 'unit', True)
     def fcall(s, n, fn):
         f, args = n[1], n[2]
         if f[0] == 'name': return s.ucall(f[1], args, fn)
+        if f[0] == 'call':
+            factory, factory_args = f[1], f[2]
+            if factory[0] == 'index' and factory[1] == ('name', 'Fusion') and factory[2][1] in ('SummonEffTG', 'SummonEffOP'):
+                if len(factory_args) != 1:
+                    raise Skip('Fusion summon helper expects one params value')
+                return s.fusion_summon_call(factory[2][1], factory_args[0], args, fn)
+            raise Skip('call of an unsupported returned function')
+        if f[0] != 'index' or len(f) < 3 or not isinstance(f[1], tuple) or len(f[1]) < 2 or not isinstance(f[2], tuple) or len(f[2]) < 2 or not isinstance(f[1][1], str) or not isinstance(f[2][1], str):
+            raise Skip('unsupported call target ' + repr(f)[:80])
         ns, name = f[1][1], f[2][1]
         if ns == 's': return s.ucall(name, args, fn)
+        if ns == 'Ritual' and name == 'CreateProc':
+            if len(args) != 1:
+                raise Skip('Ritual.CreateProc expects one params table')
+            handler, params = s.ritual_params(args[0], fn)
+            handler = s.hoist(s.ex(handler, fn), fn)
+            return E(f"ritual::create_proc(d, {s.fit(handler, 'CardId', fn)}, {params.code})", 'effect', True)
         if ns == 'aux' and name == 'Stringid': return E(f"aux::stringid({', '.join(s.fit(s.ex(a, fn), 'u32', fn) for a in args)})", 'u64', False)
         if ns == 'Effect': return E(f"effect::create_effect(d, {s.fit(s.hoist(s.ex(args[0], fn), fn), 'CardId', fn)})", 'effect', True)
         if ns == 'Group':
@@ -533,6 +664,9 @@ class Gen:
             tp = s.ex(args[0], fn); cs = []
             for t in args[1:]: cs.append('(' + s.truth(s.hoist(s.ex(t[1][0][1], fn), fn)) + ', ' + s.ex(t[1][1][1], fn).code + ')')
             return E(f"duel::select_effect(d, {tp.code}, &[{', '.join(cs)}])", 'ousize', True)
+        if ns == 'Duel' and name == 'SelectOption':
+            x = s.call('duel', 'select_option', [], args, fn)
+            return E(x.code, x.ty, x.d)
         if ns == 'Duel' and name == 'IsPlayerCanSpecialSummonMonster':
             a = [s.ex(x, fn) for x in args]; g = lambda i, t: s.conv(a[i], t, fn)
             return E(f"duel::is_player_can_special_summon_monster(d, {a[0].code}, {a[1].code}, duel::MonsterData {{ setcodes: Some(vec![{a[2].code}]), type_: Some({g(3, 'u32')}), attack: Some({g(4, 'i32')}), defense: Some({g(5, 'i32')}), level: Some({g(6, 'u32')}), race: Some({g(7, 'u64')}), attribute: Some({g(8, 'u32')}) }}, None, None, 0)", 'bool', True)
@@ -540,7 +674,8 @@ class Gen:
             f0, a = args[1], list(args); i = 3
             if a[3][0] in ('true', 'false'): a.insert(3, a[2])
             chk = 'None'; ex = a[7:]
-            if a[5][0] != 'nil': raise Skip('release check')
+            if a[5] == ('index', ('name', 'aux'), ('str', 'ReleaseCheckMMZ')): chk = 'Some(&aux::release_check_mmz)'
+            elif a[5][0] != 'nil': raise Skip('release check')
             x = s.hoist(s.ex(a[6], fn), fn)
             return E(f"duel::{snake(name)}(d, {s.ex(a[0], fn).code}, Some({s.filt(f0, ex, fn)}), {s.ex(a[2], fn).code}, {s.ex(a[3], fn).code}, {a[4][0]}, {chk}, {s.fit(x, 'Exclude', fn)})", 'bool' if name[0] == 'C' else 'group', True)
         if ns == 'Duel' and name == 'AddCustomActivityCounter':
@@ -562,6 +697,18 @@ class Gen:
         if ns == 'aux' and name == 'GetMustBeMaterialGroup':
             xs = [s.hoist(s.ex(a, fn), fn) for a in args]; return E(f"aux::get_must_be_material_group(d, {xs[0].code}, {s.fit(xs[1], '&CardSet', fn)}, {xs[2].code}, None, &CardSet::new(), {xs[5].code})", 'group', True)
         if ns == 'aux' and name == 'cannotmatfilter': return E(f"aux::cannotmatfilter(&[{', '.join(a[1] for a in args)}])", 'luafn', False)
+        if ns == 'Fusion' and name == 'AddContactProc':
+            if len(args) != 5: raise Skip('AddContactProc currently supports five arguments')
+            c = s.ex(args[0], fn)
+            names = []
+            for value in args[1:]:
+                if value[0] != 'index' or value[1] != ('name', 's'): raise Skip('Contact callback')
+                names.append(value[2][1])
+            gf, _, _ = s.func(names[0], types=['u8'])
+            op, _, _ = s.func(names[1], types=['gref'])
+            sc = s.luafn(args[3], 'v', fn)
+            cond, _, _ = s.func(names[3], types=['u8'])
+            return E(f'fusion::add_contact_proc(d, {c.code}, fusion::Contact {{ material_filter: Some(std::sync::Arc::new({gf})), material_operation: Some(std::sync::Arc::new(|d, g, _, _| {op}(d, g))), sumcon: Some(Some({sc})), condition: Some(std::sync::Arc::new({cond})), ..Default::default() }})', 'unit', True)
         if ns == 'Fusion' and name.startswith('AddProcMix'):
             i = 3 if name == 'AddProcMix' else 6; m = [s.special(a, 'Mat', fn) for a in args[i:]]; mid = [s.special(args[3], 'Mat', fn), args[4][1], args[5][1]] if i == 6 else []
             return E(f"fusion::{snake(name)}(d, {args[0][1]}, {args[1][0]}, {args[2][0]}, {', '.join(mid + ['vec![' + ', '.join(m) + ']'])})", 'unit', True)
@@ -586,6 +733,12 @@ class Gen:
     def flush(s, fn): p = fn.pre; fn.pre = []; return p
     def block(s, b, fn):
         out = []; env0 = dict(fn.env)
+        uninit0 = fn.uninit; fn.uninit = {}
+        for node in walk(b):
+            if node[0] == 'assign':
+                for i, target in enumerate(node[1]):
+                    if target[0] == 'name' and node[2]:
+                        fn.uninit.setdefault(target[1], node[2][min(i, len(node[2]) - 1)])
         asg = {t[1] for n in walk(b) if n[0] == 'assign' for t in n[1] if t[0] == 'name'} | {n[1][1] for n in walk(b) if n[0] == 'method' and n[2] in ('AddCard', 'Merge') and n[1][0] == 'name'}
         used = names_in(b, set())
         for i, n in enumerate(b):
@@ -595,7 +748,7 @@ class Gen:
                 fn.pre = []; s.todo += 1; out.append(f'compile_error!("TODO"); // {e}'); print(f'c{s.code}: {e}')
                 if n[0] == 'local':
                     for v in n[1]: fn.env.setdefault(v, (v, 'u32'))
-        fn.env = env0; return out
+        fn.env = env0; fn.uninit = uninit0; return out
     def ind(s, ls): return ls
     def stat(s, n, fn, asg, later):
         k = n[0]
@@ -617,7 +770,15 @@ class Gen:
                 raise Skip(f'locals {ns}')
             v = ns[0]; rv = v + '_' if v in KEY - {'c'} else v; mut = 'mut ' if v in asg else ''
             if v not in later: rv = '_' + rv
-            if not n[2]: raise Skip('local without value')
+            if not n[2]:
+                if v not in fn.uninit: raise Skip('local without value')
+                x = s.scoped(lambda: s.ex(fn.uninit[v], fn), fn)
+                t = x.ty
+                if t == 'lit': t = 'i64' if x.code.startswith('-') else 'u32'
+                if t == 'nil': raise Skip('uninitialized local assigned only nil')
+                decl = {'ocard': 'Option<CardId>', 'oeffect': 'Option<EffectId>', 'ogroup': 'Option<CardSet>', 'ousize': 'Option<usize>'}.get(t, t)
+                fn.env[v] = (rv.lstrip('_') if v in later else rv, t)
+                return s.flush(fn) + [f'let mut {rv}: {decl};']
             r = n[2][0]
             if r[0] == 'call' and r[1][0] == 'index' and r[1][2][1] == 'GetChainInfo':
                 x = s.ex(r[2][0], fn); c, t = s.ci(0, r[2][1][1]); fn.env[v] = (rv, t)
@@ -711,3 +872,4 @@ if __name__ == '__main__':
             lines.append('    ' * max(k - dec, 0) + x if x else ''); k += c.count('{') - c.count('}')
         open(f'{out}/c{g.code}.rs', 'w').write('\n'.join(lines)); bad += g.todo > 0
     print(f'{len(sys.argv) - 2} scripts, {bad} unfinished')
+    sys.exit(1 if bad else 0)

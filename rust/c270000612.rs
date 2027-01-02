@@ -9,6 +9,7 @@ const CARD_DRONE: u32 = 270000600;
 const CARD_QUEEN: u32 = 270000601;
 
 pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[CARD_DRONE, CARD_QUEEN, TOKEN_LARVA], listed_series: &[SET_ZERG], ..ScriptInfo::DEFAULT };
+
 pub fn initial_effect(d: &mut Duel, c: CardId) {
     // Add 1 "Zerg Drone" or 1 "Zerg Queen" from your Deck to your hand
     let e1 = effect::create_effect(d, c);
@@ -50,6 +51,7 @@ fn activate(d: &mut Duel, a: &EffArgs) {
                 duel::break_effect(d);
                 spawn(d, e, tp, 1);
             }
+            // Apply the Extra Deck restriction only when the Continuous Trap condition is met.
             lock(d, e, tp);
         }
     }
@@ -77,7 +79,7 @@ fn maxlarva(d: &mut Duel, tp: u8) -> i64 {
 }
 fn spawn(d: &mut Duel, e: EffectId, tp: u8, ct: u32) {
     let c = effect::get_handler(d, e).nil();
-    for _ in 1..=ct {
+    for i in 1..=ct {
         let token = duel::create_token(d, tp, TOKEN_LARVA);
         if duel::special_summon_step(d, token.nil(), 0, tp, tp, false, false, POS_FACEUP as u8, None) {
             // Cannot be Tributed for a Tribute Summon, except for a "Zerg" monster

@@ -9,23 +9,14 @@ const TOKEN_LARVA: u32 = 270000699;
 const CARD_ULTRALISK_CAVERN: u32 = 270000610;
 
 pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[ID, TOKEN_LARVA, CARD_ULTRALISK_CAVERN], listed_series: &[SET_ZERG], ..ScriptInfo::DEFAULT };
+
 pub fn initial_effect(d: &mut Duel, c: CardId) {
     card::enable_revive_limit(d, c);
     card::set_spsummon_once(d, c, ID);
     // Fusion Materials: 3 "Larva Tokens"
     fusion::add_proc_code_rep(d, c, TOKEN_LARVA, 3, false, false);
-    // Must be either Fusion Summoned with the effect of a "Zerg" card, or Specially Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Ultralisk Cavern"
-    fusion::add_contact_proc(
-        d,
-        c,
-        fusion::Contact {
-            material_filter: Some(std::sync::Arc::new(contactfil)),
-            material_operation: Some(std::sync::Arc::new(|d: &mut Duel, g: &CardSet, _tp: u8, _c: CardId| contactop(d, g))),
-            sumcon: Some(Some(lua_fn(splimit))),
-            condition: Some(std::sync::Arc::new(contactcon)),
-            ..Default::default()
-        },
-    );
+    // Must be either Fusion Summoned with the effect of a "Zerg" card, or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Ultralisk Cavern"
+    fusion::add_contact_proc(d, c, fusion::Contact { material_filter: Some(std::sync::Arc::new(contactfil)), material_operation: Some(std::sync::Arc::new(|d, g, _, _| contactop(d, g))), sumcon: Some(Some(lua_fn(splimit))), condition: Some(std::sync::Arc::new(contactcon)), ..Default::default() });
     // If this face-up card would leave the field, return it to the Extra Deck instead
     let e1 = effect::create_effect(d, c);
     effect::set_type(d, e1, EFFECT_TYPE_SINGLE);
@@ -68,13 +59,15 @@ fn contactop(d: &mut Duel, g: &CardSet) {
     duel::release(d, g, REASON_COST | REASON_MATERIAL, None);
 }
 fn splimit(d: &mut Duel, a: Args) -> bool {
-    let Some(se) = a.v(1).as_effect() else { return false };
-    let h = effect::get_handler(d, se).nil();
-    let Some(e) = a.v(0).as_effect() else { return false };
-    let c = effect::get_handler(d, e).nil();
-    (effect::get_code(d, se) == EFFECT_SPSUMMON_PROC && h == c)
-        || ((a.int(3) as u32 & SUMMON_TYPE_FUSION) == SUMMON_TYPE_FUSION
-            && card::is_set_card(d, h, &[SET_ZERG as u16]))
+    let e = a.e(0);
+    let se = a.v(1).as_effect();
+    let st = a.int(3);
+    if se.is_none() {
+        return false;
+    }
+    let hc = effect::get_handler(d, se.nil()).nil();
+    // Allow this card's own Contact Fusion procedure, or a Fusion Summon by a Zerg card effect.
+    (effect::get_code(d, se.nil()) == EFFECT_SPSUMMON_PROC && Some(hc) == effect::get_handler(d, e)) || ((((st as u32) & SUMMON_TYPE_FUSION)) == SUMMON_TYPE_FUSION && true && card::is_set_card(d, hc, &[SET_ZERG as u16]))
 }
 fn contactcon(d: &mut Duel, tp: u8) -> bool {
     duel::is_existing_matching_card(d, Some(&aux::faceup_filter(|d, c| card::is_code(d, c, &[CARD_ULTRALISK_CAVERN]))), tp, LOCATION_ONFIELD, 0, 1, NO_EX)
@@ -97,11 +90,19 @@ fn burrowcost(d: &mut Duel, a: &EffArgs) -> bool {
 fn burrowtg(d: &mut Duel, a: &EffArgs) -> bool {
     let e = a.e;
     let tp = a.tp;
+    let rp = a.rp;
     let c = effect::get_handler(d, e).nil();
     if a.chk == Some(0) {
         return card::is_able_to_extra(d, c);
     }
     duel::set_operation_info(d, 0, CATEGORY_TOEXTRA, Some(c.into()), 1, tp, 0);
+    if evolution(d, tp) >= 5 {
+        duel::set_chain_limit(d, lua_fn(|d, a| {
+            let rp = a.p(1);
+            let tp = a.p(2);
+            tp == rp
+        }));
+    }
     true
 }
 fn burrowop(d: &mut Duel, a: &EffArgs) {
@@ -112,22 +113,27 @@ fn burrowop(d: &mut Duel, a: &EffArgs) {
     }
 }
 fn evolution(d: &mut Duel, tp: u8) -> i64 {
-    let g = duel::get_matching_group(d, Some(&aux::faceup_filter(|d, c| card::is_code(d, c, &[CARD_ULTRALISK_CAVERN]))), tp, LOCATION_ONFIELD, 0, NO_EX);
-    let g = group::filter(d, &g, &|d, c| !card::is_disabled(d, c), NO_EX);
-    group::get_max_group(d, &g, &|d, c| card::get_counter(d, c, COUNTER_EVOLUTION as u16) as i64).map_or(0, |(_, n)| n)
+    let v1 = duel::get_matching_group(d, Some(&aux::faceup_filter(|d, c| card::is_code(d, c, &[CARD_ULTRALISK_CAVERN]))), tp, LOCATION_ONFIELD, 0, NO_EX);
+    let g = group::filter(d, &v1, &|d, c| !(card::is_disabled(d, c)), NO_EX);
+    (if !g.is_empty() { ({ let v2 = group::get_max_group(d, &g, &|d, c| card::get_counter(d, c, COUNTER_EVOLUTION as u16) as i64).map(|(g, _)| g).nil(); let v3 = group::get_first(d, &v2).nil(); card::get_counter(d, v3, COUNTER_EVOLUTION as u16) }) } else { 0 }) as i64
 }
 fn ctfilter(d: &mut Duel, c: CardId) -> bool {
     card::is_faceup(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_continuous_trap(d, c)
 }
 fn target(d: &mut Duel, a: &EffArgs) -> bool {
     let tp = a.tp;
+    let rp = a.rp;
     let g = duel::get_field_group(d, tp, 0, LOCATION_ONFIELD);
     if a.chk == Some(0) {
         return !g.is_empty() && duel::is_existing_matching_card(d, Some(&ctfilter), tp, LOCATION_ONFIELD, 0, 1, NO_EX);
     }
     duel::set_operation_info(d, 0, CATEGORY_DESTROY, Some(g.clone()), 1, 1 - tp, 0);
     if evolution(d, tp) >= 5 {
-        duel::set_chain_limit(d, lua_fn(|_d, a| a.p(2) == a.p(1)));
+        duel::set_chain_limit(d, lua_fn(|d, a| {
+            let rp = a.p(1);
+            let tp = a.p(2);
+            tp == rp
+        }));
     }
     true
 }

@@ -21,7 +21,7 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     effect::set_code(d, e0, EVENT_FREE_CHAIN);
     effect::set_hint_timing(d, e0, 0, Some(TIMING_MAIN_END | TIMINGS_CHECK_MONSTER));
     card::register_effect(d, c, e0, false);
-    // If you control a face-up "Zerg" monster or "Zerg Hatchery", activate from hand
+    // If you control a face-up "Zerg" monster or "Zerg Hatchery", activate this card from your hand
     let e00 = effect::create_effect(d, c);
     effect::set_type(d, e00, EFFECT_TYPE_SINGLE);
     effect::set_code(d, e00, EFFECT_TRAP_ACT_IN_HAND);
@@ -36,19 +36,23 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
     card::register_effect(d, c, e1, false);
     // "Zerg Hydralisk" gains effects, based on the number of Evolution Counters: the steps are in its own script
 }
-fn handcon(d: &mut Duel, a: &EffArgs) -> bool {
-    let p = effect::get_handler_player(d, a.e);
-    duel::is_existing_matching_card(d, Some(&|d,c| card::is_faceup(d,c)&&((card::is_monster(d,c)&&card::is_set_card(d,c,&[SET_ZERG as u16]))||card::is_code(d,c,&[CARD_HATCHERY]))), p, LOCATION_ONFIELD,0,1,NO_EX)
+fn actfilter(d: &mut Duel, c: CardId) -> bool {
+    card::is_faceup(d, c) && ((card::is_monster(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16])) || card::is_code(d, c, &[CARD_HATCHERY]))
 }
+fn handcon(d: &mut Duel, a: &EffArgs) -> bool {
+    let e = a.e;
+    let v1 = effect::get_handler_player(d, e);
+    duel::is_existing_matching_card(d, Some(&actfilter), v1, LOCATION_ONFIELD, 0, 1, NO_EX)
 }
 fn ctfilter(d: &mut Duel, c: CardId, tp: u8) -> bool {
     card::is_faceup(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_fusion_monster(d, c) && card::is_controler(d, c, tp)
 }
 fn ctop(d: &mut Duel, a: &EffArgs) {
+    let e = a.e;
     let tp = a.tp;
     let eg = a.eg.clone();
     if group::is_exists(d, eg.as_ref().nil(), &|d, c| ctfilter(d, c, tp), 1, NO_EX) {
-        let h = effect::get_handler(d, a.e).nil();
-        card::add_counter(d, h, COUNTER_EVOLUTION as u16, 1, false);
+        let v1 = effect::get_handler(d, e).nil();
+        card::add_counter(d, v1, COUNTER_EVOLUTION as u16, 1, false);
     }
 }

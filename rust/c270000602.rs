@@ -8,27 +8,15 @@ const COUNTER_EVOLUTION: u32 = 0xe06;
 const TOKEN_LARVA: u32 = 270000699;
 const CARD_SPAWNING_POOL: u32 = 270000607;
 
-/// `desgroup` and `rmgroup` of `e:GetChainData()`
-const DESGROUP: u8 = chain::field::CARD;
-const RMGROUP: u8 = chain::field::CARD + 1;
 pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[ID, TOKEN_LARVA, CARD_SPAWNING_POOL], listed_series: &[SET_ZERG], ..ScriptInfo::DEFAULT };
+
 pub fn initial_effect(d: &mut Duel, c: CardId) {
     card::enable_revive_limit(d, c);
     card::set_spsummon_once(d, c, ID);
     // Fusion Materials: 1 "Larva Token"
     fusion::add_proc_code_rep(d, c, TOKEN_LARVA, 1, false, false);
-    // Must be either Fusion Summoned with the effect of a "Zerg" card, or Specially Summoned (from your Extra Deck) by Tributing the above card while you control "Zerg Spawning Pool"
-    fusion::add_contact_proc(
-        d,
-        c,
-        fusion::Contact {
-            material_filter: Some(std::sync::Arc::new(contactfil)),
-            material_operation: Some(std::sync::Arc::new(|d: &mut Duel, g: &CardSet, _tp: u8, _c: CardId| contactop(d, g))),
-            sumcon: Some(Some(lua_fn(splimit))),
-            condition: Some(std::sync::Arc::new(contactcon)),
-            ..Default::default()
-        },
-    );
+    // Must be either Fusion Summoned with the effect of a "Zerg" card, or Special Summoned (from your Extra Deck) by Tributing the above card while you control "Zerg Spawning Pool"
+    fusion::add_contact_proc(d, c, fusion::Contact { material_filter: Some(std::sync::Arc::new(contactfil)), material_operation: Some(std::sync::Arc::new(|d, g, _, _| contactop(d, g))), sumcon: Some(Some(lua_fn(splimit))), condition: Some(std::sync::Arc::new(contactcon)), ..Default::default() });
     // If this face-up card would leave the field, return it to the Extra Deck instead
     let e1 = effect::create_effect(d, c);
     effect::set_type(d, e1, EFFECT_TYPE_SINGLE);
@@ -71,13 +59,15 @@ fn contactop(d: &mut Duel, g: &CardSet) {
     duel::release(d, g, REASON_COST | REASON_MATERIAL, None);
 }
 fn splimit(d: &mut Duel, a: Args) -> bool {
-    let Some(se) = a.v(1).as_effect() else { return false };
-    let h = effect::get_handler(d, se).nil();
-    let Some(e) = a.v(0).as_effect() else { return false };
-    let c = effect::get_handler(d, e).nil();
-    (effect::get_code(d, se) == EFFECT_SPSUMMON_PROC && h == c)
-        || ((a.int(3) as u32 & SUMMON_TYPE_FUSION) == SUMMON_TYPE_FUSION
-            && card::is_set_card(d, h, &[SET_ZERG as u16]))
+    let e = a.e(0);
+    let se = a.v(1).as_effect();
+    let st = a.int(3);
+    if se.is_none() {
+        return false;
+    }
+    let hc = effect::get_handler(d, se.nil()).nil();
+    // Allow this card's own Contact Fusion procedure, or a Fusion Summon by a Zerg card effect.
+    (effect::get_code(d, se.nil()) == EFFECT_SPSUMMON_PROC && Some(hc) == effect::get_handler(d, e)) || ((((st as u32) & SUMMON_TYPE_FUSION)) == SUMMON_TYPE_FUSION && true && card::is_set_card(d, hc, &[SET_ZERG as u16]))
 }
 fn contactcon(d: &mut Duel, tp: u8) -> bool {
     duel::is_existing_matching_card(d, Some(&aux::faceup_filter(|d, c| card::is_code(d, c, &[CARD_SPAWNING_POOL]))), tp, LOCATION_ONFIELD, 0, 1, NO_EX)
@@ -115,9 +105,9 @@ fn burrowop(d: &mut Duel, a: &EffArgs) {
     }
 }
 fn evolution(d: &mut Duel, tp: u8) -> i64 {
-    let g = duel::get_matching_group(d, Some(&aux::faceup_filter(|d, c| card::is_code(d, c, &[CARD_SPAWNING_POOL]))), tp, LOCATION_ONFIELD, 0, NO_EX);
-    let g = group::filter(d, &g, &|d, c| !card::is_disabled(d, c), NO_EX);
-    group::get_max_group(d, &g, &|d, c| card::get_counter(d, c, COUNTER_EVOLUTION as u16) as i64).map_or(0, |(_, n)| n)
+    let v1 = duel::get_matching_group(d, Some(&aux::faceup_filter(|d, c| card::is_code(d, c, &[CARD_SPAWNING_POOL]))), tp, LOCATION_ONFIELD, 0, NO_EX);
+    let g = group::filter(d, &v1, &|d, c| !(card::is_disabled(d, c)), NO_EX);
+    (if !g.is_empty() { ({ let v2 = group::get_max_group(d, &g, &|d, c| card::get_counter(d, c, COUNTER_EVOLUTION as u16) as i64).map(|(g, _)| g).nil(); let v3 = group::get_first(d, &v2).nil(); card::get_counter(d, v3, COUNTER_EVOLUTION as u16) }) } else { 0 }) as i64
 }
 fn rmfilter(d: &mut Duel, c: CardId) -> bool {
     card::is_able_to_remove(d, c, None, None, None)
@@ -134,40 +124,32 @@ fn target(d: &mut Duel, a: &EffArgs) -> bool {
         return b1 || b2;
     }
     let evo = evolution(d, tp);
-    let ct = if evo >= 5 { 2 } else { 1 };
+    let ct: u32 = if evo >= 5 { 2 } else { 1 };
     let op = duel::select_effect(d, tp, &[(b1, aux::stringid(ID, 2)), (b2, aux::stringid(ID, 3)), (b1 && b2 && evo >= 3, aux::stringid(ID, 4))]);
     let v1 = ((if op != Some(2) { CATEGORY_DESTROY } else { 0 })) + ((if op != Some(1) { CATEGORY_REMOVE } else { 0 }));
     effect::set_category(d, e, v1);
     if op != Some(2) {
         duel::hint(d, HINT_SELECTMSG as u8, tp, HINTMSG_DESTROY as u64);
-        let g = duel::select_target(d, tp, Some(&|d, c| card::is_spell_trap(d, c)), tp, 0, LOCATION_ONFIELD, 1, ct, false, NO_EX).nil();
-        chain::set_effect_data(d, e, None, DESGROUP, Value::Group(g.clone()));
-        let n = g.len() as u8;
-        duel::set_operation_info(d, 0, CATEGORY_DESTROY, Some(g), n, 1 - tp, 0);
+        let desgroup = duel::select_target(d, tp, Some(&|d, c| card::is_spell_trap(d, c)), tp, 0, LOCATION_ONFIELD, 1, ct as u16, false, NO_EX);
+        duel::set_operation_info(d, 0, CATEGORY_DESTROY, desgroup.clone(), desgroup.as_ref().nil().len() as u8, 1 - tp, 0);
     }
     if op != Some(1) {
         duel::hint(d, HINT_SELECTMSG as u8, tp, HINTMSG_REMOVE as u64);
-        let g = duel::select_target(d, tp, Some(&rmfilter), tp, 0, LOCATION_GRAVE, 1, ct, false, NO_EX).nil();
-        chain::set_effect_data(d, e, None, RMGROUP, Value::Group(g.clone()));
-        let n = g.len() as u8;
-        duel::set_operation_info(d, 0, CATEGORY_REMOVE, Some(g), n, 1 - tp, 0);
+        let rmgroup = duel::select_target(d, tp, Some(&rmfilter), tp, 0, LOCATION_GRAVE, 1, ct as u16, false, NO_EX);
+        duel::set_operation_info(d, 0, CATEGORY_REMOVE, rmgroup.clone(), rmgroup.as_ref().nil().len() as u8, 1 - tp, 0);
     }
     true
 }
 fn op(d: &mut Duel, a: &EffArgs) {
     let e = a.e;
-    let g1 = related(d, e, DESGROUP);
-    let g2 = related(d, e, RMGROUP);
-    let res = !g1.is_empty() && duel::destroy(d, &g1, REASON_EFFECT, None, None) > 0;
-    if !g2.is_empty() {
+    let targets = duel::get_target_cards(d, e);
+    let g1 = group::filter(d, targets.as_ref().nil(), &|d, c| card::is_on_field(d, c), NO_EX);
+    let g2 = group::filter(d, targets.as_ref().nil(), &|d, c| card::is_location(d, c, LOCATION_GRAVE), NO_EX);
+    let res = true && !g1.is_empty() && duel::destroy(d, &g1, REASON_EFFECT, None, None) > 0;
+    if true && !g2.is_empty() {
         if res {
             duel::break_effect(d);
         }
         duel::remove(d, &g2, POS_FACEUP as u8, REASON_EFFECT, None, None);
     }
-}
-/// The targets kept in `e:GetChainData()` that are still related to the effect (none if there were none)
-fn related(d: &mut Duel, e: EffectId, field: u8) -> CardSet {
-    let g = chain::effect_data(d, e, None, field).as_group().cloned().unwrap_or_default();
-    group::filter(d, &g, &|d, c| card::is_relate_to_effect(d, c, e), NO_EX)
 }

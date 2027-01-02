@@ -20,7 +20,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).parents[1]
+ROOT = Path(__file__).resolve().parents[1]
 PORTS, LIST = ROOT / "rust", ROOT / "rust/ports.json"
 # Bosses play without the search, and the bots don't play with Skill cards.
 WITHOUT = {27999999, 279000001}
@@ -95,16 +95,23 @@ def test(a):
 			used.update(alias for code, alias in db.execute("select id, alias from datas where alias") if code in used)
 	built = sorted(c for c in used if (core / f"ygo-cards/src/cards/c{c}.rs").exists())
 	target = core / "target/custom"
-	subprocess.run(["cargo", "build", "-q", "--release", "-p", "ygo-diff"], cwd=core, check=True,
+	subprocess.run(["cargo", "build", "-q", "--release", "-p", "ygo-diff"], cwd=core, check=True, timeout=a.build_timeout,
 	               env=os.environ | {"YGO_CARDS_ONLY": " ".join(map(str, built)), "CARGO_TARGET_DIR": str(target)})
 	deck = ["--decks", a.decks] if a.decks else ["--cards", ",".join(map(str, cards + partners)), "--scripted", "0.9"]
 	focus = ["--focus", a.focus] if a.focus else []
 	runs = [subprocess.Popen([target / "release/ygo-diff", *deck, *focus, "--games", str(a.games), "--seed", str(a.seed + i)], text=True,
 	                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=os.environ | {"YGO_ROOT": str(data), "YGO_CORE_LIB": str(oracle)})
-	        for i in range(os.cpu_count() or 1)]
+	        for i in range(a.workers)]
 	seen, fine = {}, True
 	for r in runs:
-		out = r.communicate()[0]
+		try:
+			out = r.communicate(timeout=a.timeout)[0]
+		except subprocess.TimeoutExpired:
+			r.kill()
+			out = r.communicate()[0] + "\nTIMEOUT: diff-check exceeded the configured limit\n"
+		if a.log_dir:
+			a.log_dir.mkdir(parents=True, exist_ok=True)
+			(a.log_dir / f"diff-seed-{a.seed + runs.index(r)}.log").write_text(out)
 		if r.returncode or f"{a.games}/{a.games} games identical" not in out:
 			fine = False
 			print(out[-3000:])
@@ -115,6 +122,8 @@ def test(a):
 	for c in cards:
 		used, summoned = seen.get(c, (0, 0))
 		print(f"{c}: activated {used}, summoned {summoned}" + ("" if used or summoned else "  <- not tested: use partners or decks"))
+	if a.require_coverage and any(not any(seen.get(c, (0, 0))) for c in cards):
+		fine = False
 	print(f"{len(runs) * a.games} duels, " + ("all identical" if fine else "NOT all identical"))
 	return not fine
 
@@ -128,11 +137,18 @@ def main():
 	t.add_argument("decklight", type=lambda x: Path(x).resolve())
 	t.add_argument("codes")
 	t.add_argument("partners", nargs="?", default="")
-	t.add_argument("--games", type=int, default=25, help="for each processor")
+	t.add_argument("--games", type=int, default=25, help="games per worker")
 	t.add_argument("--seed", type=int, default=1)
 	t.add_argument("--focus", default="", help="cards to use whenever a choice offers them")
 	t.add_argument("--decks", default="", help="two decks instead of random ones")
+	t.add_argument("--workers", type=int, default=2, help="bounded parallel workers (default: 2)")
+	t.add_argument("--timeout", type=int, default=180, help="seconds allowed per diff worker")
+	t.add_argument("--build-timeout", type=int, default=600)
+	t.add_argument("--log-dir", type=Path)
+	t.add_argument("--require-coverage", action="store_true")
 	a = p.parse_args()
+	if a.command == "test" and min(a.games, a.workers, a.timeout, a.build_timeout) < 1:
+		p.error("games, workers and timeouts must be positive")
 	return {"check": check, "mark": mark, "test": test}[a.command](a)
 
 

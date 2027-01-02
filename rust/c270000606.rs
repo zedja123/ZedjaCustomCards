@@ -14,7 +14,7 @@ pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[CARD_QUEEN, CARD_DRONE
 pub fn initial_effect(d: &mut Duel, c: CardId) {
     card::enable_counter_permit(d, c, COUNTER_EVOLUTION as u16, None, None);
     card::set_counter_limit(d, c, COUNTER_EVOLUTION as u16, 3);
-    // When this card is activated: You can add 1 "Zerg Queen" from your Deck to your hand
+    // When this card is activated: You can add 1 "Zerg" Continuous Trap or "Zerg Queen" from your Deck to your hand
     let e1 = effect::create_effect(d, c);
     effect::set_description(d, e1, aux::stringid(ID, 0));
     effect::set_category(d, e1, CATEGORY_TOHAND + CATEGORY_SEARCH);
@@ -86,11 +86,12 @@ fn ctfilter(d: &mut Duel, c: CardId, tp: u8) -> bool {
     card::is_faceup(d, c) && card::is_set_card(d, c, &[SET_ZERG as u16]) && card::is_fusion_monster(d, c) && card::is_controler(d, c, tp)
 }
 fn ctop(d: &mut Duel, a: &EffArgs) {
+    let e = a.e;
     let tp = a.tp;
     let eg = a.eg.clone();
     if group::is_exists(d, eg.as_ref().nil(), &|d, c| ctfilter(d, c, tp), 1, NO_EX) {
-        let h = effect::get_handler(d, a.e).nil();
-        card::add_counter(d, h, COUNTER_EVOLUTION as u16, 1, false);
+        let v1 = effect::get_handler(d, e).nil();
+        card::add_counter(d, v1, COUNTER_EVOLUTION as u16, 1, false);
     }
 }
 fn tktg(d: &mut Duel, a: &EffArgs) -> bool {
@@ -196,7 +197,7 @@ fn maxlarva(d: &mut Duel, tp: u8) -> i64 {
 }
 fn spawn(d: &mut Duel, e: EffectId, tp: u8, ct: i64) {
     let c = effect::get_handler(d, e).nil();
-    for _ in 1..=ct as u32 {
+    for i in 1..=ct as u32 {
         let token = duel::create_token(d, tp, TOKEN_LARVA);
         if duel::special_summon_step(d, token.nil(), 0, tp, tp, false, false, POS_FACEUP as u8, None) {
             // Cannot be Tributed for a Tribute Summon, except for a "Zerg" monster

@@ -66,10 +66,10 @@ pub fn initial_effect(d: &mut Duel, c: CardId) {
         let tp = a.tp;
         duel::is_main_phase(d, Some(1 - tp))
     })));
-    let tg = fusion::summon_eff_tg(d, fusion_params.clone());
-    effect::set_target(d, e5, Some(tg));
-    let op = fusion::summon_eff_op(d, fusion_params);
-    effect::set_operation(d, e5, Some(op));
+    let v1 = fusion::summon_eff_tg(d, fusion_params.clone());
+    effect::set_target(d, e5, Some(v1));
+    let v2 = fusion::summon_eff_op(d, fusion_params.clone());
+    effect::set_operation(d, e5, Some(v2));
     card::register_effect(d, c, e5, false);
 }
 fn selfsptg(d: &mut Duel, a: &EffArgs) -> bool {
@@ -110,10 +110,10 @@ fn tkop(d: &mut Duel, a: &EffArgs) {
 fn dronecost(d: &mut Duel, a: &EffArgs) -> bool {
     let tp = a.tp;
     if a.chk == Some(0) {
-        return duel::check_release_group_cost(d, tp, Some(&|d, c| card::is_code(d, c, &[TOKEN_LARVA])), 1, 1, false, Some(&|d: &mut Duel, sg: &CardSet, tp: u8, exg: &CardSet| aux::release_check_mmz(d, sg, tp, exg)), NO_EX);
+        return duel::check_release_group_cost(d, tp, Some(&|d, c| card::is_code(d, c, &[TOKEN_LARVA])), 1, 1, false, Some(&aux::release_check_mmz), NO_EX);
     }
-    let g = duel::select_release_group_cost(d, tp, Some(&|d, c| card::is_code(d, c, &[TOKEN_LARVA])), 1, 1, false, Some(&|d: &mut Duel, sg: &CardSet, tp: u8, exg: &CardSet| aux::release_check_mmz(d, sg, tp, exg)), NO_EX);
-    duel::release(d, g, REASON_COST, None);
+    let g = duel::select_release_group_cost(d, tp, Some(&|d, c| card::is_code(d, c, &[TOKEN_LARVA])), 1, 1, false, Some(&aux::release_check_mmz), NO_EX);
+    duel::release(d, &g, REASON_COST, None);
     true
 }
 fn dronefilter(d: &mut Duel, c: CardId, e: EffectId, tp: u8) -> bool {
@@ -169,7 +169,7 @@ fn maxlarva(d: &mut Duel, tp: u8) -> i64 {
 }
 fn spawn(d: &mut Duel, e: EffectId, tp: u8, ct: u32) {
     let c = effect::get_handler(d, e).nil();
-    for _ in 1..=ct {
+    for i in 1..=ct {
         let token = duel::create_token(d, tp, TOKEN_LARVA);
         if duel::special_summon_step(d, token.nil(), 0, tp, tp, false, false, POS_FACEUP as u8, None) {
             // Cannot be Tributed for a Tribute Summon, except for a "Zerg" monster

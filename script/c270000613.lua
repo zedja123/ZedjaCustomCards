@@ -11,7 +11,7 @@ function s.initial_effect(c)
 	c:EnableReviveLimit()
 	c:SetSPSummonOnce(id)
 
-	--Link Materials: 2 EARTH Insect monsters, including a "Zerg" monster
+	--Link Materials: 2 EARTH Insect monsters, including a "Zerg" monster, including a "Zerg" monster
 	Link.AddProcedure(c,s.matfilter,2,2,s.lcheck)
 
 	--If this face-up card would leave the field, return it to the Extra Deck instead
@@ -130,48 +130,51 @@ function s.fusquick(e,tp,eg,ep,ev,re,r,rp)
 end
 
 --Fusion Summon
-function s.fusfilter(c,tp)
-	return c:IsSetCard(SET_ZERG) and c:IsFusionMonster()
+-- Check both materials and the destination, including a zone freed by material.
+function s.zonemat(mc,fc,mg,tp,zone)
+	return Duel.GetLocationCountFromEx(tp,tp,mc,fc,zone)>0 and fc:CheckFusionMaterial(mg,mc,tp)
 end
-
+function s.fusfilter(fc,e,tp,mg,zone)
+	if not (fc:IsSetCard(SET_ZERG) and fc:IsFusionMonster() and fc:IsCanBeSpecialSummoned(e,SUMMON_TYPE_FUSION,tp,false,false)) then return false end
+	if Duel.GetLocationCountFromEx(tp,tp,nil,fc,zone)>0 then return fc:CheckFusionMaterial(mg,nil,tp) end
+	return mg:IsExists(s.zonemat,1,nil,fc,mg,tp,zone)
+end
 function s.tkfilter(c,tp)
 	return c:IsCode(TOKEN_LARVA) and c:IsControler(tp)
 end
-
 function s.tkcon(e,tp,eg,ep,ev,re,r,rp)
 	return eg:IsExists(s.tkfilter,1,nil,tp)
 end
-
-function s.fusmat(c,e,tp)
-	return c:IsMonster() and c:IsLocation(LOCATION_MZONE)
-		and c:IsControler(tp) and c:IsAbleToGrave()
+function s.fusmat(c,e)
+	return c:IsLocation(LOCATION_MZONE) and not c:IsImmuneToEffect(e)
 end
-
 function s.fustg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local zone=e:GetHandler():GetLinkedZone(tp)&ZONES_MMZ
-	if zone==0 then return false end
-
-	local params={
-		fusfilter=s.fusfilter,
-		matfilter=s.fusmat,
-		chkf=tp|(zone<<40)
-	}
-	return Fusion.SummonEffTG(params)(e,tp,eg,ep,ev,re,r,rp,chk)
+	local mg=Duel.GetFusionMaterial(tp):Filter(s.fusmat,nil,e)
+	if chk==0 then return zone~=0 and Duel.IsExistingMatchingCard(s.fusfilter,tp,LOCATION_EXTRA,0,1,nil,e,tp,mg,zone) end
+	Duel.SetOperationInfo(0,CATEGORY_SPECIAL_SUMMON,nil,1,tp,LOCATION_EXTRA)
 end
-
 function s.fusop(e,tp,eg,ep,ev,re,r,rp)
-	local zone=e:GetHandler():GetLinkedZone(tp)&ZONES_MMZ
+	local c=e:GetHandler()
+	if not c:IsRelateToEffect(e) or not c:IsFaceup() then return end
+	local zone=c:GetLinkedZone(tp)&ZONES_MMZ
 	if zone==0 then return end
-
-	local params={
-		fusfilter=s.fusfilter,
-		matfilter=s.fusmat,
-		chkf=tp|(zone<<40)
-	}
-	Fusion.SummonEffOP(params)(e,tp,eg,ep,ev,re,r,rp)
+	local mg=Duel.GetFusionMaterial(tp):Filter(s.fusmat,nil,e)
+	local fg=Duel.GetMatchingGroup(s.fusfilter,tp,LOCATION_EXTRA,0,nil,e,tp,mg,zone)
+	if #fg==0 then return end
+	Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_SPSUMMON)
+	local fc=fg:Select(tp,1,1,nil):GetFirst()
+	local must=Group.CreateGroup()
+	if Duel.GetLocationCountFromEx(tp,tp,nil,fc,zone)<=0 then
+		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_FMATERIAL)
+		must=mg:FilterSelect(tp,s.zonemat,1,1,nil,fc,mg,tp,zone)
+	end
+	local mat=Duel.SelectFusionMaterial(tp,fc,mg,must,tp)
+	fc:SetMaterial(mat)
+	Duel.SendtoGrave(mat,REASON_EFFECT|REASON_MATERIAL|REASON_FUSION)
+	Duel.BreakEffect()
+	if Duel.SpecialSummon(fc,SUMMON_TYPE_FUSION,tp,tp,false,false,POS_FACEUP,zone)>0 then fc:CompleteProcedure() end
 end
-
---Activate "Zerg Hatchery" or a "Zerg" Continuous Trap
 function s.actfilter(c,tp)
 	if c:IsForbidden() then return false end
 	if c:IsCode(CARD_HATCHERY) then return true end

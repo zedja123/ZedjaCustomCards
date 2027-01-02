@@ -103,23 +103,22 @@ function s.target(e,tp,eg,ep,ev,re,r,rp,chk,chkc)
 		{b1,aux.Stringid(id,2)},
 		{b2,aux.Stringid(id,3)},
 		{b1 and b2 and evo>=3,aux.Stringid(id,4)})
-	local data=e:GetChainData()
 	e:SetCategory((op~=2 and CATEGORY_DESTROY or 0)+(op~=1 and CATEGORY_REMOVE or 0))
 	if op~=2 then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_DESTROY)
-		data.desgroup=Duel.SelectTarget(tp,Card.IsSpellTrap,tp,0,LOCATION_ONFIELD,1,ct,nil)
-		Duel.SetOperationInfo(0,CATEGORY_DESTROY,data.desgroup,#data.desgroup,1-tp,0)
+		local desgroup=Duel.SelectTarget(tp,Card.IsSpellTrap,tp,0,LOCATION_ONFIELD,1,ct,nil)
+		Duel.SetOperationInfo(0,CATEGORY_DESTROY,desgroup,#desgroup,1-tp,0)
 	end
 	if op~=1 then
 		Duel.Hint(HINT_SELECTMSG,tp,HINTMSG_REMOVE)
-		data.rmgroup=Duel.SelectTarget(tp,s.rmfilter,tp,0,LOCATION_GRAVE,1,ct,nil)
-		Duel.SetOperationInfo(0,CATEGORY_REMOVE,data.rmgroup,#data.rmgroup,1-tp,0)
+		local rmgroup=Duel.SelectTarget(tp,s.rmfilter,tp,0,LOCATION_GRAVE,1,ct,nil)
+		Duel.SetOperationInfo(0,CATEGORY_REMOVE,rmgroup,#rmgroup,1-tp,0)
 	end
 end
 function s.operation(e,tp,eg,ep,ev,re,r,rp)
-	local data=e:GetChainData()
-	local g1=data.desgroup and data.desgroup:Filter(Card.IsRelateToEffect,nil,e)
-	local g2=data.rmgroup and data.rmgroup:Filter(Card.IsRelateToEffect,nil,e)
+	local targets=Duel.GetTargetCards(e)
+	local g1=targets:Filter(Card.IsOnField,nil)
+	local g2=targets:Filter(Card.IsLocation,nil,LOCATION_GRAVE)
 	local res=g1 and #g1>0 and Duel.Destroy(g1,REASON_EFFECT)>0
 	if g2 and #g2>0 then
 		if res then Duel.BreakEffect() end

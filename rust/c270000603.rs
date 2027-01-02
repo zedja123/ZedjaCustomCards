@@ -9,23 +9,14 @@ const TOKEN_LARVA: u32 = 270000699;
 const CARD_HYDRALISK_DEN: u32 = 270000608;
 
 pub const INFO: ScriptInfo = ScriptInfo { listed_names: &[ID, TOKEN_LARVA, CARD_HYDRALISK_DEN], listed_series: &[SET_ZERG], ..ScriptInfo::DEFAULT };
+
 pub fn initial_effect(d: &mut Duel, c: CardId) {
     card::enable_revive_limit(d, c);
     card::set_spsummon_once(d, c, ID);
     // Fusion Materials: 2 "Larva Tokens"
     fusion::add_proc_code_rep(d, c, TOKEN_LARVA, 2, false, false);
-    // Must be either Fusion Summoned with the effect of a "Zerg" card, or Specially Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Hydralisk Den"
-    fusion::add_contact_proc(
-        d,
-        c,
-        fusion::Contact {
-            material_filter: Some(std::sync::Arc::new(contactfil)),
-            material_operation: Some(std::sync::Arc::new(|d: &mut Duel, g: &CardSet, _tp: u8, _c: CardId| contactop(d, g))),
-            sumcon: Some(Some(lua_fn(splimit))),
-            condition: Some(std::sync::Arc::new(contactcon)),
-            ..Default::default()
-        },
-    );
+    // Must be either Fusion Summoned with the effect of a "Zerg" card, or Special Summoned (from your Extra Deck) by Tributing the above cards while you control "Zerg Hydralisk Den"
+    fusion::add_contact_proc(d, c, fusion::Contact { material_filter: Some(std::sync::Arc::new(contactfil)), material_operation: Some(std::sync::Arc::new(|d, g, _, _| contactop(d, g))), sumcon: Some(Some(lua_fn(splimit))), condition: Some(std::sync::Arc::new(contactcon)), ..Default::default() });
     // If this face-up card would leave the field, return it to the Extra Deck instead
     let e1 = effect::create_effect(d, c);
     effect::set_type(d, e1, EFFECT_TYPE_SINGLE);
@@ -68,13 +59,15 @@ fn contactop(d: &mut Duel, g: &CardSet) {
     duel::release(d, g, REASON_COST | REASON_MATERIAL, None);
 }
 fn splimit(d: &mut Duel, a: Args) -> bool {
-    let Some(se) = a.v(1).as_effect() else { return false };
-    let h = effect::get_handler(d, se).nil();
-    let Some(e) = a.v(0).as_effect() else { return false };
-    let c = effect::get_handler(d, e).nil();
-    (effect::get_code(d, se) == EFFECT_SPSUMMON_PROC && h == c)
-        || ((a.int(3) as u32 & SUMMON_TYPE_FUSION) == SUMMON_TYPE_FUSION
-            && card::is_set_card(d, h, &[SET_ZERG as u16]))
+    let e = a.e(0);
+    let se = a.v(1).as_effect();
+    let st = a.int(3);
+    if se.is_none() {
+        return false;
+    }
+    let hc = effect::get_handler(d, se.nil()).nil();
+    // Allow this card's own Contact Fusion procedure, or a Fusion Summon by a Zerg card effect.
+    (effect::get_code(d, se.nil()) == EFFECT_SPSUMMON_PROC && Some(hc) == effect::get_handler(d, e)) || ((((st as u32) & SUMMON_TYPE_FUSION)) == SUMMON_TYPE_FUSION && true && card::is_set_card(d, hc, &[SET_ZERG as u16]))
 }
 fn contactcon(d: &mut Duel, tp: u8) -> bool {
     duel::is_existing_matching_card(d, Some(&aux::faceup_filter(|d, c| card::is_code(d, c, &[CARD_HYDRALISK_DEN]))), tp, LOCATION_ONFIELD, 0, 1, NO_EX)
@@ -112,9 +105,9 @@ fn burrowop(d: &mut Duel, a: &EffArgs) {
     }
 }
 fn evolution(d: &mut Duel, tp: u8) -> i64 {
-    let g = duel::get_matching_group(d, Some(&aux::faceup_filter(|d, c| card::is_code(d, c, &[CARD_HYDRALISK_DEN]))), tp, LOCATION_ONFIELD, 0, NO_EX);
-    let g = group::filter(d, &g, &|d, c| !card::is_disabled(d, c), NO_EX);
-    group::get_max_group(d, &g, &|d, c| card::get_counter(d, c, COUNTER_EVOLUTION as u16) as i64).map_or(0, |(_, n)| n)
+    let v1 = duel::get_matching_group(d, Some(&aux::faceup_filter(|d, c| card::is_code(d, c, &[CARD_HYDRALISK_DEN]))), tp, LOCATION_ONFIELD, 0, NO_EX);
+    let g = group::filter(d, &v1, &|d, c| !(card::is_disabled(d, c)), NO_EX);
+    (if !g.is_empty() { ({ let v2 = group::get_max_group(d, &g, &|d, c| card::get_counter(d, c, COUNTER_EVOLUTION as u16) as i64).map(|(g, _)| g).nil(); let v3 = group::get_first(d, &v2).nil(); card::get_counter(d, v3, COUNTER_EVOLUTION as u16) }) } else { 0 }) as i64
 }
 fn target(d: &mut Duel, a: &EffArgs) -> bool {
     let tp = a.tp;
@@ -126,11 +119,11 @@ fn target(d: &mut Duel, a: &EffArgs) -> bool {
     }
     let evo = evolution(d, tp);
     duel::hint(d, HINT_SELECTMSG as u8, tp, HINTMSG_DESTROY as u64);
-    let g = duel::select_target(d, tp, None, tp, 0, LOCATION_MZONE, 1, if evo >= 3 { 2 } else { 1 }, false, NO_EX);
-    let n = g.as_ref().nil().len();
-    duel::set_operation_info(d, 0, CATEGORY_DESTROY, g, n as u8, 1 - tp, 0);
+    let v1 = if evo >= 3 { 2 } else { 1 };
+    let g = duel::select_target(d, tp, None, tp, 0, LOCATION_MZONE, 1, v1, false, NO_EX);
+    duel::set_operation_info(d, 0, CATEGORY_DESTROY, g.clone(), g.as_ref().nil().len() as u8, 1 - tp, 0);
     if evo >= 1 {
-        duel::set_possible_operation_info(d, 0, CATEGORY_DAMAGE, None, 0, 1 - tp, n as i32 * 500);
+        duel::set_possible_operation_info(d, 0, CATEGORY_DAMAGE, None, 0, 1 - tp, (((g.as_ref().nil().len() as i64)) * 500) as i32);
     }
     true
 }
@@ -142,8 +135,9 @@ fn op(d: &mut Duel, a: &EffArgs) {
         return;
     }
     let evo = evolution(d, tp);
-    let ct = duel::destroy(d, g.clone().nil(), REASON_EFFECT, Some(if evo >= 5 { LOCATION_REMOVED } else { LOCATION_GRAVE }), None);
+    let v1 = if evo >= 5 { LOCATION_REMOVED } else { LOCATION_GRAVE };
+    let ct = duel::destroy(d, g.clone().nil(), REASON_EFFECT, Some(v1), None);
     if ct > 0 && evo >= 1 {
-        duel::damage(d, 1 - tp, ct as i64 * 500, REASON_EFFECT, false, None);
+        duel::damage(d, 1 - tp, (ct * 500) as i64, REASON_EFFECT, false, None);
     }
 }

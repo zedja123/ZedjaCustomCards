@@ -77,6 +77,12 @@ function s.burrowtg(e,tp,eg,ep,ev,re,r,rp,chk)
 	local c=e:GetHandler()
 	if chk==0 then return c:IsAbleToExtra() end
 	Duel.SetOperationInfo(0,CATEGORY_TOEXTRA,c,1,tp,0)
+	if s.evolution(tp)>=5 then
+		Duel.SetChainLimit(function(e,rp,tp) return tp==rp end)
+	end
+	if s.evolution(tp)>=5 then
+		Duel.SetChainLimit(function(e,rp,tp) return tp==rp end)
+	end
 end
 function s.burrowop(e,tp,eg,ep,ev,re,r,rp)
 	local c=e:GetHandler()
