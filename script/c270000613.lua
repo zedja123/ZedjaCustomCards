@@ -8,7 +8,7 @@ local s,id=GetID()
 function s.initial_effect(c)
 	c:EnableReviveLimit()
 	c:SetSPSummonOnce(id)
-	--Link Materials: 2 EARTH Insect monsters
+	--Link Materials: 2 EARTH Insect monsters, including a "Zerg" monster
 	Link.AddProcedure(c,s.matfilter,2,2,s.lcheck)
 	--If this face-up card would leave the field, return it to the Extra Deck instead
 	local e1=Effect.CreateEffect(c)
@@ -73,7 +73,7 @@ function s.matfilter(c,lc,sumtype,tp)
 	return c:IsAttribute(ATTRIBUTE_EARTH,lc,sumtype,tp) and c:IsRace(RACE_INSECT,lc,sumtype,tp)
 end
 function s.lcheck(g,lc,sumtype,tp)
-	return true
+	return g:IsExists(Card.IsSetCard,1,nil,SET_ZERG,lc,sumtype,tp)
 end
 function s.fuscostfilter(c)
 	return c:IsFaceup() and c:IsSetCard(SET_ZERG) and c:IsFusionMonster() and c:IsAbleToExtraAsCost()
